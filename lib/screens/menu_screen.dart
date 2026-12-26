@@ -5,6 +5,8 @@ import '../game/levels.dart';
 import '../game/painter.dart';
 import '../game/vec.dart';
 import 'level_select_screen.dart';
+import '../update/update_dialog.dart';
+import '../update/update_service.dart';
 
 class MenuScreen extends StatelessWidget {
   const MenuScreen({super.key});
@@ -180,13 +182,25 @@ class MenuScreen extends StatelessWidget {
                         const Color(0xFF5A3410),
                         () => _showHowTo(context),
                       ),
-                      const SizedBox(height: 28),
-                      Text(
-                        '共 ${kLevels.length} 个关卡 · Flutter 绘制与物理引擎',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: Color(0xCC3A5A2A),
-                          fontWeight: FontWeight.w600,
+                      const SizedBox(height: 14),
+                      _bigButton(
+                        context,
+                        '检查更新',
+                        Icons.system_update_rounded,
+                        const Color(0xFF2F8FD6),
+                        Colors.white,
+                        () => checkForUpdates(context, manual: true),
+                      ),
+                      const SizedBox(height: 20),
+                      FutureBuilder<String>(
+                        future: UpdateChecker.currentVersion(),
+                        builder: (ctx, snap) => Text(
+                          '版本 v${snap.data ?? '1.0.0'} · 共 ${kLevels.length} 个关卡 · Flutter 绘制与物理引擎',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: Color(0xCC3A5A2A),
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],

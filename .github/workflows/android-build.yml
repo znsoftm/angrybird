@@ -37,6 +37,10 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Read version from pubspec.yaml
+        id: ver
+        run: echo "version=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)" >> "$GITHUB_OUTPUT"
+
       - name: Build release APK
         run: flutter build apk --release
 
@@ -52,10 +56,10 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0' }}
-          name: 愤怒的小鸟 v1.0.0（Flutter 版）— 手机 / 平板通用安装包
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || format('v{0}', steps.ver.outputs.version) }}
+          name: ${{ format('愤怒的小鸟 v{0}（Flutter 版）— 手机 / 平板通用安装包', steps.ver.outputs.version) }}
           body: |
-            ## 愤怒的小鸟 Flutter 版 v1.0.0
+            ## 愤怒的小鸟 Flutter 版 v${{ steps.ver.outputs.version }}
 
             用 Flutter 重写的愤怒的小鸟，物理玩法为自绘实现，不依赖第三方游戏引擎。
 
@@ -64,6 +68,7 @@ jobs:
             - 音效：15 段合成音效（发射、撞击、破坏、得分、通关等），构建时随包发布
             - 横屏锁定：游戏是横向世界，启动后锁横屏；手机横屏（含刘海/安全区）与平板横屏都自适应铺满
             - 3 个关卡，含计分、过关结算与失败重试
+            - 在线更新：启动时检查 GitHub 最新 Release，发现新版本可一键下载安装 APK
 
             ### 安装方式
             - 下载下方 `app-release.apk`，传到 Android 手机或平板点击安装（需允许安装未知来源应用）
