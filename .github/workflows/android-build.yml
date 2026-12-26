@@ -39,7 +39,9 @@ jobs:
 
       - name: Read version from pubspec.yaml
         id: ver
-        run: echo "version=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)" >> "$GITHUB_OUTPUT"
+        run: |
+          VERSION=$(sed -n 's/^version: *\([0-9.]*\).*/\1/p' pubspec.yaml)
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
 
       - name: Build release APK
         run: flutter build apk --release
