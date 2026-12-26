@@ -47,9 +47,32 @@ jobs:
           path: build/app/outputs/flutter-apk/*.apk
           if-no-files-found: error
 
-      - name: Attach APK to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
+      # 推送 v* 标签，或推送到 main/master 时，把本次 CI 构建出的 APK 挂到 Release。
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0' }}
+          name: 愤怒的小鸟 v1.0.0（Flutter 版）— 手机 / 平板通用安装包
+          body: |
+            ## 愤怒的小鸟 Flutter 版 v1.0.0
+
+            用 Flutter 重写的愤怒的小鸟，物理玩法为自绘实现，不依赖第三方游戏引擎。
+
+            ### 更新内容
+            - 自绘物理：弹弓拖拽弹射、抛物线轨迹预览、木 / 冰 / 石三种材质的碰撞与破坏、小猪命中判定
+            - 音效：15 段合成音效（发射、撞击、破坏、得分、通关等），构建时随包发布
+            - 自适应布局：手机竖屏、手机横屏、平板都能正常显示与游玩
+            - 3 个关卡，含计分、过关结算与失败重试
+
+            ### 安装方式
+            - 下载下方 `app-release.apk`，传到 Android 手机或平板点击安装（需允许安装未知来源应用）
+            - 通用包，同时包含 arm64-v8a / armeabi-v7a / x86_64
+
+            ### 构建信息
+            - 本资产由 GitHub Actions 从对应提交直接构建并发布，安装包未做人工改动
           files: build/app/outputs/flutter-apk/*.apk
-          generate_release_notes: true
+          generate_release_notes: false
+          draft: false
+          prerelease: false
+          make_latest: true
