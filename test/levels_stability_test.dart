@@ -20,8 +20,11 @@ void main() {
       expect(_pigs(g), pigs0, reason: 'level $i 静置后不应有猪自行死亡');
       expect(g.phys.boxes.length, boxes0, reason: 'level $i 静置后不应有方块自行损毁');
       for (final b in g.phys.boxes) {
-        expect(b.hp, b.maxHp,
-            reason: 'level $i 静置不应消耗方块耐久（hp=${b.hp}/${b.maxHp}）');
+        expect(
+          b.hp,
+          b.maxHp,
+          reason: 'level $i 静置不应消耗方块耐久（hp=${b.hp}/${b.maxHp}）',
+        );
       }
     }
   });

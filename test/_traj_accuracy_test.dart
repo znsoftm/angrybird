@@ -26,9 +26,21 @@ void main() {
     var n = 0, hit = 0;
     for (final li in [0, 1, 2, 3]) {
       for (final d in const [
-        [40.0, 60.0], [60.0, 70.0], [70.0, 40.0], [90.0, 30.0], [90.0, 60.0],
-        [100.0, 60.0], [100.0, 90.0], [110.0, 50.0], [120.0, 40.0], [130.0, 60.0],
-        [100.0, 20.0], [60.0, 20.0], [30.0, 80.0], [80.0, 80.0], [50.0, 30.0],
+        [40.0, 60.0],
+        [60.0, 70.0],
+        [70.0, 40.0],
+        [90.0, 30.0],
+        [90.0, 60.0],
+        [100.0, 60.0],
+        [100.0, 90.0],
+        [110.0, 50.0],
+        [120.0, 40.0],
+        [130.0, 60.0],
+        [100.0, 20.0],
+        [60.0, 20.0],
+        [30.0, 80.0],
+        [80.0, 80.0],
+        [50.0, 30.0],
       ]) {
         final g = Game(li);
         g.pointerDown(V2(kAnchorX, kAnchorY));
@@ -50,9 +62,15 @@ void main() {
             final dvx = b.vel.x - pvx, dvy = b.vel.y - pvy;
             final dv = dvx * dvx + dvy * dvy;
             final sv = pvx * pvx + pvy * pvy;
-            if (dv > 0.02 * sv + 400) { actual = V2(ppx, ppy); break; }
+            if (dv > 0.02 * sv + 400) {
+              actual = V2(ppx, ppy);
+              break;
+            }
           }
-          pvx = b.vel.x; pvy = b.vel.y; ppx = b.pos.x; ppy = b.pos.y;
+          pvx = b.vel.x;
+          pvy = b.vel.y;
+          ppx = b.pos.x;
+          ppy = b.pos.y;
           have = true;
         }
         if (actual == null) continue;
@@ -60,8 +78,10 @@ void main() {
         final err = (actual - pred).length;
         if (err < 24) hit++;
         if (err > 10) {
-          print('L$li drag=$d pred=(${pred.x.toStringAsFixed(0)},${pred.y.toStringAsFixed(0)}) '
-              'actual=(${actual.x.toStringAsFixed(0)},${actual.y.toStringAsFixed(0)}) err=${err.toStringAsFixed(1)}');
+          print(
+            'L$li drag=$d pred=(${pred.x.toStringAsFixed(0)},${pred.y.toStringAsFixed(0)}) '
+            'actual=(${actual.x.toStringAsFixed(0)},${actual.y.toStringAsFixed(0)}) err=${err.toStringAsFixed(1)}',
+          );
         }
       }
     }

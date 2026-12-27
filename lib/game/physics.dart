@@ -95,7 +95,6 @@ class Physics {
         c.restTimer = 0;
       }
     }
-
   }
 
   // ---------------------------------------------------------------- 地面
@@ -123,7 +122,11 @@ class Physics {
         c.pos.y = kGroundTop - c.radius;
         if (vy > 0) {
           if (c.kind == CircleKind.pig && vy > 240) {
-            damageCircle(c, c.mass * (vy - 180) * 0.06, V2(c.pos.x, kGroundTop));
+            damageCircle(
+              c,
+              c.mass * (vy - 180) * 0.06,
+              V2(c.pos.x, kGroundTop),
+            );
           }
           c.vel.y = -vy * (c.kind == CircleKind.bird ? 0.15 : 0.1);
           if (c.vel.y.abs() < 25) c.vel.y = 0;
@@ -234,8 +237,9 @@ class Physics {
     final dmg = j * 0.045;
     if (-vn > 150 && dmg > 1.5) {
       final point = V2(
-          (math.max(a.left, b.left) + math.min(a.right, b.right)) / 2,
-          (math.max(a.top, b.top) + math.min(a.bottom, b.bottom)) / 2);
+        (math.max(a.left, b.left) + math.min(a.right, b.right)) / 2,
+        (math.max(a.top, b.top) + math.min(a.bottom, b.bottom)) / 2,
+      );
       damageBox(a, dmg, point);
       damageBox(b, dmg, point);
     }

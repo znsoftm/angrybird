@@ -20,7 +20,9 @@ void main() {
       try {
         GamePainter(g).paint(canvas, const Size(1600, 900));
       } catch (e, st) {
-        fail('paint threw at frame $f (phase=${g.phase}): $e\n${st.toString().split('\n').take(8).join('\n')}');
+        fail(
+          'paint threw at frame $f (phase=${g.phase}): $e\n${st.toString().split('\n').take(8).join('\n')}',
+        );
       }
       rec.endRecording();
     }

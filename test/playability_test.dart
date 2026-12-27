@@ -14,14 +14,17 @@ GamePhase _shoot(Game g, double offX, double offY) {
   g.pointerUp();
   for (int i = 0; i < 60 * 14; i++) {
     g.update(1 / 60);
-    if (g.phase == GamePhase.aiming || g.phase == GamePhase.won || g.phase == GamePhase.lost) {
+    if (g.phase == GamePhase.aiming ||
+        g.phase == GamePhase.won ||
+        g.phase == GamePhase.lost) {
       break;
     }
   }
   return g.phase;
 }
 
-int _pigsLeft(Game g) => g.phys.circles.where((c) => c.kind == CircleKind.pig).length;
+int _pigsLeft(Game g) =>
+    g.phys.circles.where((c) => c.kind == CircleKind.pig).length;
 
 void main() {
   test('所有关卡初始 pigs 数和结构正常', () {
@@ -38,7 +41,7 @@ void main() {
     final rnd = math.Random(20261224);
     final wins = List<int>.filled(kLevels.length, 0);
     final killed = List<int>.filled(kLevels.length, 0);
-    const trials = 150;
+    final trials = 600 ~/ kLevels.length;
     for (int li = 0; li < kLevels.length; li++) {
       for (int t = 0; t < trials; t++) {
         final g = Game(li);

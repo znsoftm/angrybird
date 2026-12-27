@@ -5,7 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'update_service.dart';
 
 /// 检查更新。manual=false 时静默检查，只在有新版本时弹窗。
-Future<void> checkForUpdates(BuildContext context, {bool manual = false}) async {
+Future<void> checkForUpdates(
+  BuildContext context, {
+  bool manual = false,
+}) async {
   if (manual) {
     await showDialog<void>(
       context: context,
@@ -22,17 +25,34 @@ Future<void> checkForUpdates(BuildContext context, {bool manual = false}) async 
     if (!context.mounted) return;
     await showDialog<void>(
       context: context,
-      builder: (_) => _UpdateDialog(manual: false, initialInfo: info, currentVersion: current),
+      builder: (_) => _UpdateDialog(
+        manual: false,
+        initialInfo: info,
+        currentVersion: current,
+      ),
     );
   } catch (_) {
     // 自动检查失败时不打扰玩家。
   }
 }
 
-enum _Phase { checking, latest, available, downloading, ready, installing, installed, error }
+enum _Phase {
+  checking,
+  latest,
+  available,
+  downloading,
+  ready,
+  installing,
+  installed,
+  error,
+}
 
 class _UpdateDialog extends StatefulWidget {
-  const _UpdateDialog({required this.manual, this.initialInfo, this.currentVersion});
+  const _UpdateDialog({
+    required this.manual,
+    this.initialInfo,
+    this.currentVersion,
+  });
 
   final bool manual;
   final UpdateInfo? initialInfo;
@@ -176,7 +196,11 @@ class _UpdateDialogState extends State<_UpdateDialog> {
         return const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.5)),
+            SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2.5),
+            ),
             SizedBox(width: 14),
             Text('正在检查更新…'),
           ],
@@ -192,11 +216,16 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       case _Phase.installed:
         if (info == null) return const Text('没有可用的版本信息');
         final children = <Widget>[
-          Text('当前版本 v$_current  →  最新版本 v${info.version}',
-              style: const TextStyle(fontWeight: FontWeight.bold)),
+          Text(
+            '当前版本 v$_current  →  最新版本 v${info.version}',
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 8),
           if (info.apkSize > 0)
-            Text('安装包大小：${_fmtSize(info.apkSize)}', style: TextStyle(color: Colors.grey[700], fontSize: 13)),
+            Text(
+              '安装包大小：${_fmtSize(info.apkSize)}',
+              style: TextStyle(color: Colors.grey[700], fontSize: 13),
+            ),
           const SizedBox(height: 8),
           if (info.notes.isNotEmpty)
             ConstrainedBox(
@@ -209,7 +238,10 @@ class _UpdateDialogState extends State<_UpdateDialog> {
                     color: Colors.grey.withOpacity(0.12),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Text(info.notes, style: const TextStyle(fontSize: 13, height: 1.4)),
+                  child: Text(
+                    info.notes,
+                    style: const TextStyle(fontSize: 13, height: 1.4),
+                  ),
                 ),
               ),
             ),
@@ -228,11 +260,18 @@ class _UpdateDialogState extends State<_UpdateDialog> {
           ],
           if (_notice != null) ...[
             const SizedBox(height: 12),
-            Text(_notice!, style: const TextStyle(fontSize: 13, color: Colors.deepOrange)),
+            Text(
+              _notice!,
+              style: const TextStyle(fontSize: 13, color: Colors.deepOrange),
+            ),
           ],
         ];
         return SingleChildScrollView(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: children),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: children,
+          ),
         );
     }
   }
@@ -254,16 +293,25 @@ class _UpdateDialogState extends State<_UpdateDialog> {
         return const [];
       case _Phase.latest:
         return [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('关闭')),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('关闭'),
+          ),
         ];
       case _Phase.error:
         return [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('关闭')),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('关闭'),
+          ),
           FilledButton(onPressed: _check, child: const Text('重试')),
         ];
       case _Phase.available:
         return [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('稍后')),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('稍后'),
+          ),
           FilledButton(onPressed: _startDownload, child: const Text('立即更新')),
         ];
       case _Phase.downloading:
@@ -277,14 +325,20 @@ class _UpdateDialogState extends State<_UpdateDialog> {
         ];
       case _Phase.ready:
         return [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('稍后')),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('稍后'),
+          ),
           FilledButton(onPressed: _install, child: const Text('立即安装')),
         ];
       case _Phase.installing:
         return const [];
       case _Phase.installed:
         return [
-          FilledButton(onPressed: () => Navigator.of(context).pop(), child: const Text('完成')),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('完成'),
+          ),
         ];
     }
   }

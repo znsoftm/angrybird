@@ -56,8 +56,7 @@ void main() {
     expect(find.byType(GameScreen), findsOneWidget);
 
     // 约 16:9，画布铺满 1600x900 → 世界坐标即屏幕坐标
-    final gesture = await tester.startGesture(
-        Offset(kAnchorX, kAnchorY - 5));
+    final gesture = await tester.startGesture(Offset(kAnchorX, kAnchorY - 5));
     await gesture.moveBy(const Offset(-100, 80));
     await tester.pump(const Duration(milliseconds: 50));
     await gesture.moveBy(const Offset(-10, 8));

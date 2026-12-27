@@ -46,10 +46,10 @@ class SfxCue {
 }
 
 double birdRadiusOf(BirdType t) => switch (t) {
-      BirdType.red => 22.0,
-      BirdType.yellow => 20.0,
-      BirdType.black => 24.0,
-    };
+  BirdType.red => 22.0,
+  BirdType.yellow => 20.0,
+  BirdType.black => 24.0,
+};
 
 /// 一局游戏的全部状态与规则。
 class Game {
@@ -62,6 +62,7 @@ class Game {
   int birdCursor = 0; // 下一只待发射的小鸟下标
   CircleBody? flyingBird;
   bool dragging = false;
+
   /// 上一帧轨迹是否一路飞出画面（此时末点不是落点，不画准星）。
   bool trajExit = false;
   V2 dragPos = V2(kAnchorX, kAnchorY);
@@ -81,6 +82,7 @@ class Game {
   double turnDelay = 0;
 
   final List<Particle> particles = [];
+
   /// 本帧产生的音效事件，界面层每帧读取后清空。
   final List<SfxCue> sfxCues = [];
   final List<FloatText> texts = [];
@@ -129,8 +131,8 @@ class Game {
 
   BirdType? get currentBirdType =>
       phase == GamePhase.aiming && birdCursor < level.birds.length
-          ? level.birds[birdCursor]
-          : null;
+      ? level.birds[birdCursor]
+      : null;
 
   bool get isOver => phase == GamePhase.won || phase == GamePhase.lost;
 
@@ -269,8 +271,13 @@ class Game {
     trail.clear();
     dragPos = V2(kAnchorX, kAnchorY);
     final power = (pullVector.length / kMaxPull).clamp(0.0, 1.0).toDouble();
-    sfxCues.add(SfxCue(SfxId.slingshotLaunch,
-        gain: 0.6 + 0.4 * power, rate: 0.86 + 0.26 * power));
+    sfxCues.add(
+      SfxCue(
+        SfxId.slingshotLaunch,
+        gain: 0.6 + 0.4 * power,
+        rate: 0.86 + 0.26 * power,
+      ),
+    );
     sfxCues.add(SfxCue(SfxId.birdFly, gain: 0.55 + 0.4 * power));
   }
 
@@ -291,15 +298,20 @@ class Game {
         sfxCues.add(const SfxCue(SfxId.slingshotLaunch, gain: 0.5, rate: 1.55));
         sfxCues.add(const SfxCue(SfxId.birdFly, gain: 0.7, rate: 1.4));
         for (int i = 0; i < 10; i++) {
-          particles.add(Particle(
-            V2(b.pos.x, b.pos.y),
-            V2(-b.vel.x * 0.12 + _rnd(-90, 90), -b.vel.y * 0.12 + _rnd(-90, 90)),
-            _rnd(5, 10),
-            const Color(0xFFFFE45C),
-            _rnd(0.25, 0.5),
-            _rnd(0, 6.28),
-            _rnd(-8, 8),
-          ));
+          particles.add(
+            Particle(
+              V2(b.pos.x, b.pos.y),
+              V2(
+                -b.vel.x * 0.12 + _rnd(-90, 90),
+                -b.vel.y * 0.12 + _rnd(-90, 90),
+              ),
+              _rnd(5, 10),
+              const Color(0xFFFFE45C),
+              _rnd(0.25, 0.5),
+              _rnd(0, 6.28),
+              _rnd(-8, 8),
+            ),
+          );
         }
         break;
       case BirdType.black:
@@ -336,7 +348,8 @@ class Game {
       if (trail.length > 30) trail.removeAt(0);
 
       final slow = bird.vel.length < 45;
-      final out = bird.pos.x > viewRight + 140 ||
+      final out =
+          bird.pos.x > viewRight + 140 ||
           bird.pos.x < viewLeft - 140 ||
           bird.pos.y > kWorldH + 160;
       if ((bird.age > 0.55 && slow) || bird.age > 8 || out) {
@@ -390,15 +403,17 @@ class Game {
     flyingBird = null;
     phys.circles.remove(b);
     for (int i = 0; i < 5; i++) {
-      particles.add(Particle(
-        V2(b.pos.x, b.pos.y),
-        V2(_rnd(-70, 70), _rnd(-90, 20)),
-        _rnd(4, 8),
-        const Color(0xFFFFFFFF),
-        _rnd(0.2, 0.45),
-        _rnd(0, 6.28),
-        _rnd(-6, 6),
-      ));
+      particles.add(
+        Particle(
+          V2(b.pos.x, b.pos.y),
+          V2(_rnd(-70, 70), _rnd(-90, 20)),
+          _rnd(4, 8),
+          const Color(0xFFFFFFFF),
+          _rnd(0.2, 0.45),
+          _rnd(0, 6.28),
+          _rnd(-6, 6),
+        ),
+      );
     }
   }
 
@@ -431,16 +446,20 @@ class Game {
       final col = i % 3 == 0
           ? const Color(0xFFFF8A3D)
           : (i % 3 == 1 ? const Color(0xFFFFD24A) : const Color(0xFF4A4A52));
-      particles.add(Particle(
-        V2(center.x + math.cos(a) * _rnd(0, 30),
-            center.y + math.sin(a) * _rnd(0, 30)),
-        V2(math.cos(a) * sp, math.sin(a) * sp),
-        _rnd(6, 18),
-        col,
-        _rnd(0.35, 0.8),
-        a,
-        _rnd(-10, 10),
-      ));
+      particles.add(
+        Particle(
+          V2(
+            center.x + math.cos(a) * _rnd(0, 30),
+            center.y + math.sin(a) * _rnd(0, 30),
+          ),
+          V2(math.cos(a) * sp, math.sin(a) * sp),
+          _rnd(6, 18),
+          col,
+          _rnd(0.35, 0.8),
+          a,
+          _rnd(-10, 10),
+        ),
+      );
     }
 
     for (final b in phys.boxes) {
@@ -478,8 +497,13 @@ class Game {
       for (final b in dead) {
         _spawnDebris(b);
         score += b.mat.points;
-        texts.add(FloatText('+${b.mat.points}', V2(b.pos.x, b.pos.y - 8),
-            const Color(0xFFFFC83D)));
+        texts.add(
+          FloatText(
+            '+${b.mat.points}',
+            V2(b.pos.x, b.pos.y - 8),
+            const Color(0xFFFFC83D),
+          ),
+        );
         final id = switch (b.mat) {
           BlockMaterial.wood => SfxId.breakWood,
           BlockMaterial.stone => SfxId.breakStone,
@@ -498,8 +522,13 @@ class Game {
         if (c.kind == CircleKind.pig) {
           _spawnPigPoof(c);
           score += 5000;
-          texts.add(FloatText('+5000', V2(c.pos.x, c.pos.y - 22),
-              const Color(0xFF9CFF5A)));
+          texts.add(
+            FloatText(
+              '+5000',
+              V2(c.pos.x, c.pos.y - 22),
+              const Color(0xFF9CFF5A),
+            ),
+          );
           shake = math.min(1.0, shake + 0.3);
           sfxCues.add(SfxCue(SfxId.pigPop, gain: 0.9, rate: _rnd(0.92, 1.08)));
           sfxCues.add(const SfxCue(SfxId.score, gain: 0.8));
@@ -524,25 +553,33 @@ class Game {
             BlockMaterial.stone => SfxId.impactStone,
             BlockMaterial.ice => SfxId.impactIce,
           };
-          sfxCues.add(SfxCue(id,
-              gain: 0.35 + 0.65 * strength, rate: _rnd(0.9, 1.12)));
+          sfxCues.add(
+            SfxCue(id, gain: 0.35 + 0.65 * strength, rate: _rnd(0.9, 1.12)),
+          );
         } else if (body is CircleBody && body.kind == CircleKind.pig) {
-          sfxCues.add(SfxCue(SfxId.pigHit,
-              gain: 0.4 + 0.6 * strength, rate: _rnd(0.95, 1.1)));
+          sfxCues.add(
+            SfxCue(
+              SfxId.pigHit,
+              gain: 0.4 + 0.6 * strength,
+              rate: _rnd(0.95, 1.1),
+            ),
+          );
         }
       }
       if (e.damage > 9 && particles.length + added < 420) {
         final n = e.damage > 30 ? 3 : 1;
         for (int i = 0; i < n; i++) {
-          particles.add(Particle(
-            V2(e.point.x + _rnd(-8, 8), e.point.y + _rnd(-8, 8)),
-            V2(_rnd(-120, 120), _rnd(-200, -20)),
-            _rnd(3, 7),
-            const Color(0xFFEEDDBB),
-            _rnd(0.2, 0.45),
-            _rnd(0, 6.28),
-            _rnd(-6, 6),
-          ));
+          particles.add(
+            Particle(
+              V2(e.point.x + _rnd(-8, 8), e.point.y + _rnd(-8, 8)),
+              V2(_rnd(-120, 120), _rnd(-200, -20)),
+              _rnd(3, 7),
+              const Color(0xFFEEDDBB),
+              _rnd(0.2, 0.45),
+              _rnd(0, 6.28),
+              _rnd(-6, 6),
+            ),
+          );
           added++;
         }
       }
@@ -554,15 +591,20 @@ class Game {
     final col = b.mat.baseColor;
     final dark = b.mat.darkColor;
     for (int i = 0; i < n; i++) {
-      particles.add(Particle(
-        V2(b.pos.x + _rnd(-b.w / 2, b.w / 2), b.pos.y + _rnd(-b.h / 2, b.h / 2)),
-        V2(_rnd(-230, 230), _rnd(-330, -40)),
-        _rnd(5, 16),
-        i.isEven ? col : dark,
-        _rnd(0.5, 1.1),
-        _rnd(0, 6.28),
-        _rnd(-9, 9),
-      ));
+      particles.add(
+        Particle(
+          V2(
+            b.pos.x + _rnd(-b.w / 2, b.w / 2),
+            b.pos.y + _rnd(-b.h / 2, b.h / 2),
+          ),
+          V2(_rnd(-230, 230), _rnd(-330, -40)),
+          _rnd(5, 16),
+          i.isEven ? col : dark,
+          _rnd(0.5, 1.1),
+          _rnd(0, 6.28),
+          _rnd(-9, 9),
+        ),
+      );
     }
   }
 
@@ -570,15 +612,17 @@ class Game {
     for (int i = 0; i < 16; i++) {
       final a = _rnd(0, 6.2832);
       final sp = _rnd(60, 340);
-      particles.add(Particle(
-        V2(c.pos.x, c.pos.y),
-        V2(math.cos(a) * sp, math.sin(a) * sp - 120),
-        _rnd(5, 14),
-        i % 3 == 0 ? const Color(0xFFE9FFE0) : const Color(0xFF7BC043),
-        _rnd(0.35, 0.8),
-        a,
-        _rnd(-9, 9),
-      ));
+      particles.add(
+        Particle(
+          V2(c.pos.x, c.pos.y),
+          V2(math.cos(a) * sp, math.sin(a) * sp - 120),
+          _rnd(5, 14),
+          i % 3 == 0 ? const Color(0xFFE9FFE0) : const Color(0xFF7BC043),
+          _rnd(0.35, 0.8),
+          a,
+          _rnd(-9, 9),
+        ),
+      );
     }
   }
 

@@ -30,7 +30,10 @@ void main() {
     g.pointerMove(V2(kAnchorX - len * 0.72, kAnchorY + len * 0.69));
     final pts = g.previewTrajectory();
     File('$dir/aim_pts.txt').writeAsStringSync(
-        pts.map((p) => '${p.x.toStringAsFixed(1)},${p.y.toStringAsFixed(1)}').join('\n'));
+      pts
+          .map((p) => '${p.x.toStringAsFixed(1)},${p.y.toStringAsFixed(1)}')
+          .join('\n'),
+    );
     await _save(g, '$dir/aim_pull.png');
   });
 }

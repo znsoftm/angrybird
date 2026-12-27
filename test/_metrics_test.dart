@@ -27,9 +27,11 @@ void main() {
       // 点半径 11→6，透明度 .96→.66（见 painter._drawTrajectory）
       final rMin = 11.0 - 5.0;
       final rMax = 11.0 - 5.0 * (n - 1 <= 0 ? 0.0 : (n - 2) / (n - 1));
-      print('ratio=$ratio n=$n gap min/avg/max=${fmt(gapMin)}/${fmt(gapAvg)}/${fmt(gapMax)} '
-          'r=${fmt(rMax)}→${fmt(rMin)} alpha=0.96→0.66 '
-          'first=(${fmt(pts.first.x)},${fmt(pts.first.y)}) last=(${fmt(pts.last.x)},${fmt(pts.last.y)})');
+      print(
+        'ratio=$ratio n=$n gap min/avg/max=${fmt(gapMin)}/${fmt(gapAvg)}/${fmt(gapMax)} '
+        'r=${fmt(rMax)}→${fmt(rMin)} alpha=0.96→0.66 '
+        'first=(${fmt(pts.first.x)},${fmt(pts.first.y)}) last=(${fmt(pts.last.x)},${fmt(pts.last.y)})',
+      );
       expect(n, greaterThanOrEqualTo(10));
       expect(gapMin, greaterThanOrEqualTo(kTrajGap - 0.01));
       expect(gapMax, lessThan(kTrajGap * 1.6));
@@ -51,8 +53,10 @@ void main() {
         }
         if (best > worst) worst = best;
       }
-      print('  actual samples=${actual.length} preview-vs-actual worst=±${fmt(worst)}px '
-          'lastPreviewY=${fmt(pts.last.y)}');
+      print(
+        '  actual samples=${actual.length} preview-vs-actual worst=±${fmt(worst)}px '
+        'lastPreviewY=${fmt(pts.last.y)}',
+      );
     }
   });
 }

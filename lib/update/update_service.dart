@@ -49,7 +49,9 @@ class UpdateChecker {
   /// 当前安装包的 versionName（来自 Android PackageManager）。
   static Future<String> currentVersion() async {
     try {
-      final info = await _channel.invokeMapMethod<String, dynamic>('getPackageInfo');
+      final info = await _channel.invokeMapMethod<String, dynamic>(
+        'getPackageInfo',
+      );
       final name = (info?['versionName'] as String?)?.trim();
       if (name != null && name.isNotEmpty) return name;
     } catch (_) {
@@ -72,7 +74,10 @@ class UpdateChecker {
   /// a > b 返回正数，相等返回 0，a < b 返回负数。
   static int compareVersions(String a, String b) {
     List<int> parts(String v) {
-      final list = _normalize(v).split('.').map((e) => int.tryParse(e.trim()) ?? 0).toList();
+      final list = _normalize(v)
+          .split('.')
+          .map((e) => int.tryParse(e.trim()) ?? 0)
+          .toList();
       while (list.length < 3) {
         list.add(0);
       }
@@ -95,10 +100,15 @@ class UpdateChecker {
     final uri = Uri.parse('https://api.github.com/repos/$repo/releases/latest');
     http.Response resp;
     try {
-      resp = await http.get(uri, headers: {
-        'Accept': 'application/vnd.github+json',
-        'User-Agent': 'angry-birds-android',
-      }).timeout(_netTimeout);
+      resp = await http
+          .get(
+            uri,
+            headers: {
+              'Accept': 'application/vnd.github+json',
+              'User-Agent': 'angry-birds-android',
+            },
+          )
+          .timeout(_netTimeout);
     } on UpdateException {
       rethrow;
     } catch (_) {
@@ -120,7 +130,8 @@ class UpdateChecker {
     final assets = (data['assets'] as List<dynamic>? ?? const []);
     Map<String, dynamic>? picked;
     for (final a in assets) {
-      final name = ((a as Map<String, dynamic>)['name'] as String? ?? '').toLowerCase();
+      final name = ((a as Map<String, dynamic>)['name'] as String? ?? '')
+          .toLowerCase();
       if (!name.endsWith('.apk')) continue;
       if (picked == null) picked = a;
       if (name.contains('release') || name.contains('universal')) {
@@ -142,7 +153,8 @@ class UpdateChecker {
           ? (data['name'] as String).trim()
           : tag,
       notes: ((data['body'] as String?) ?? '').trim(),
-      htmlUrl: (data['html_url'] as String?) ?? 'https://github.com/$repo/releases',
+      htmlUrl:
+          (data['html_url'] as String?) ?? 'https://github.com/$repo/releases',
       apkUrl: apkUrl,
       apkName: apkName,
       apkSize: (picked['size'] as num?)?.toInt() ?? 0,
@@ -177,7 +189,9 @@ class UpdateChecker {
     final dir = await _downloadDir();
     final file = File('${dir.path}/${info.apkName}');
     try {
-      if (await file.exists() && info.apkSize > 0 && await file.length() == info.apkSize) {
+      if (await file.exists() &&
+          info.apkSize > 0 &&
+          await file.length() == info.apkSize) {
         onProgress?.call(info.apkSize, info.apkSize);
         return file;
       }
@@ -198,7 +212,9 @@ class UpdateChecker {
             : info.apkSize;
         sink = file.openWrite();
         var received = 0;
-        await for (final chunk in resp.stream.timeout(const Duration(seconds: 30))) {
+        await for (final chunk in resp.stream.timeout(
+          const Duration(seconds: 30),
+        )) {
           if (shouldCancel?.call() == true) {
             cancelled = true;
             break;
@@ -241,7 +257,9 @@ class UpdateChecker {
   /// 调起系统安装界面。返回 'started' 或 'permission_required'。
   static Future<String> installApk(File apk) async {
     try {
-      final res = await _channel.invokeMethod<String>('installApk', {'path': apk.path});
+      final res = await _channel.invokeMethod<String>('installApk', {
+        'path': apk.path,
+      });
       return res ?? 'failed';
     } on PlatformException catch (e) {
       throw UpdateException(e.message ?? '无法调起安装程序');

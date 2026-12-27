@@ -21,7 +21,8 @@ void main() {
 
     Size areaSize() {
       final f = find.byWidgetPredicate(
-          (w) => w is CustomPaint && w.painter is GamePainter);
+        (w) => w is CustomPaint && w.painter is GamePainter,
+      );
       expect(f, findsWidgets);
       return tester.getSize(f.first);
     }

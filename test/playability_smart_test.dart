@@ -35,7 +35,9 @@ double _stateValue(Game g, int pigs0) {
 /// 贪心求解：每一步在候选拉弓参数中挑当前局面最优的一发。
 ({bool won, int birdsUsed}) _solve(int level, {int grid = 15}) {
   final probe = Game(level);
-  final pigs0 = probe.phys.circles.where((c) => c.kind == CircleKind.pig).length;
+  final pigs0 = probe.phys.circles
+      .where((c) => c.kind == CircleKind.pig)
+      .length;
   final maxTurns = probe.level.birds.length;
   final moves = <List<double>>[];
   for (int t = 0; t < maxTurns; t++) {
@@ -79,8 +81,10 @@ void main() {
       final r = _solve(li);
       final lv = kLevels[li];
       // ignore: avoid_print
-      print('level ${li + 1} ${lv.name}/${lv.difficulty} birds=${lv.birds.length} '
-          'greedy won=${r.won} used=${r.birdsUsed}');
+      print(
+        'level ${li + 1} ${lv.name}/${lv.difficulty} birds=${lv.birds.length} '
+        'greedy won=${r.won} used=${r.birdsUsed}',
+      );
     }
   }, timeout: const Timeout(Duration(minutes: 8)));
 }

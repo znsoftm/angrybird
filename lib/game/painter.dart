@@ -13,7 +13,7 @@ class GamePainter extends CustomPainter {
   final Game g;
   final GameViewport view;
   GamePainter(this.g, [GameViewport? view])
-      : view = view ?? GameViewport.fit(const Size(kWorldW, kWorldH));
+    : view = view ?? GameViewport.fit(const Size(kWorldW, kWorldH));
 
   @override
   bool shouldRepaint(covariant GamePainter oldDelegate) => true;
@@ -171,7 +171,10 @@ class GamePainter extends CustomPainter {
     final speckCount = (w / 40).ceil() + 4;
     for (int i = 0; i < speckCount; i++) {
       final x = l + _hash(i, 1) * w;
-      final y = kGroundTop + 40 + _hash(i, 2) * math.max(20.0, bottom - kGroundTop - 50);
+      final y =
+          kGroundTop +
+          40 +
+          _hash(i, 2) * math.max(20.0, bottom - kGroundTop - 50);
       canvas.drawCircle(Offset(x, y), 2 + _hash(i, 3) * 3, speck);
     }
   }
@@ -194,12 +197,28 @@ class GamePainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
 
     // 主干
-    canvas.drawLine(const Offset(kAnchorX, kGroundTop), const Offset(kAnchorX, kAnchorY + 86), woodDark);
-    canvas.drawLine(const Offset(kAnchorX, kGroundTop), const Offset(kAnchorX, kAnchorY + 86), wood);
+    canvas.drawLine(
+      const Offset(kAnchorX, kGroundTop),
+      const Offset(kAnchorX, kAnchorY + 86),
+      woodDark,
+    );
+    canvas.drawLine(
+      const Offset(kAnchorX, kGroundTop),
+      const Offset(kAnchorX, kAnchorY + 86),
+      wood,
+    );
     // 左叉
-    canvas.drawLine(const Offset(kAnchorX, kAnchorY + 86), Offset(_leftTip.x, _leftTip.y), wood);
+    canvas.drawLine(
+      const Offset(kAnchorX, kAnchorY + 86),
+      Offset(_leftTip.x, _leftTip.y),
+      wood,
+    );
     // 右叉（先画，后画小鸟会盖住）
-    canvas.drawLine(const Offset(kAnchorX, kAnchorY + 86), Offset(_rightTip.x, _rightTip.y), wood);
+    canvas.drawLine(
+      const Offset(kAnchorX, kAnchorY + 86),
+      Offset(_rightTip.x, _rightTip.y),
+      wood,
+    );
 
     // 后皮筋
     if (g.currentBirdType != null) {
@@ -248,8 +267,9 @@ class GamePainter extends CustomPainter {
   // ---------------------------------------------------------------- 小鸟
 
   void _drawWaitingBirds(Canvas canvas) {
-    final startIdx =
-        g.phase == GamePhase.aiming ? g.birdCursor + 1 : g.birdCursor;
+    final startIdx = g.phase == GamePhase.aiming
+        ? g.birdCursor + 1
+        : g.birdCursor;
     for (int i = startIdx; i < g.level.birds.length; i++) {
       final k = i - startIdx;
       final x = kAnchorX - 78 - k * 48.0;
@@ -262,15 +282,22 @@ class GamePainter extends CustomPainter {
     final b = g.flyingBird;
     if (b == null) return;
     final ready = !b.usedAbility && b.birdType != BirdType.red;
-    paintBird(canvas, b.pos, b.radius, b.birdType,
-        angle: b.angle, glow: ready, time: g.time, id: 99);
+    paintBird(
+      canvas,
+      b.pos,
+      b.radius,
+      b.birdType,
+      angle: b.angle,
+      glow: ready,
+      time: g.time,
+      id: 99,
+    );
   }
 
   void _drawSlingBird(Canvas canvas) {
     final t = g.currentBirdType;
     if (t == null) return;
-    paintBird(canvas, g.slingBirdPos, birdRadiusOf(t), t,
-        time: g.time, id: 7);
+    paintBird(canvas, g.slingBirdPos, birdRadiusOf(t), t, time: g.time, id: 7);
   }
 
   void _drawTrail(Canvas canvas) {
@@ -334,9 +361,10 @@ class GamePainter extends CustomPainter {
         final cx = b.left + b.w * (0.25 + 0.5 * _hash(b.seed, 1));
         canvas.drawOval(
           Rect.fromCenter(
-              center: Offset(cx, b.pos.y),
-              width: b.w * 0.16,
-              height: b.h * 0.4),
+            center: Offset(cx, b.pos.y),
+            width: b.w * 0.16,
+            height: b.h * 0.4,
+          ),
           Paint()..color = Color.fromRGBO(0x8E, 0x5A, 0x28, 0.55),
         );
       } else {
@@ -347,9 +375,10 @@ class GamePainter extends CustomPainter {
         final cy = b.top + b.h * (0.25 + 0.5 * _hash(b.seed, 2));
         canvas.drawOval(
           Rect.fromCenter(
-              center: Offset(b.pos.x, cy),
-              width: b.w * 0.4,
-              height: b.h * 0.14),
+            center: Offset(b.pos.x, cy),
+            width: b.w * 0.4,
+            height: b.h * 0.14,
+          ),
           Paint()..color = Color.fromRGBO(0x8E, 0x5A, 0x28, 0.55),
         );
       }
@@ -363,10 +392,16 @@ class GamePainter extends CustomPainter {
       }
       if (horizontal) {
         canvas.drawLine(
-            Offset(b.left + b.w * 0.12, b.pos.y), Offset(b.left + b.w * 0.55, b.pos.y), line);
+          Offset(b.left + b.w * 0.12, b.pos.y),
+          Offset(b.left + b.w * 0.55, b.pos.y),
+          line,
+        );
       } else {
         canvas.drawLine(
-            Offset(b.pos.x, b.top + b.h * 0.18), Offset(b.pos.x, b.top + b.h * 0.5), line);
+          Offset(b.pos.x, b.top + b.h * 0.18),
+          Offset(b.pos.x, b.top + b.h * 0.5),
+          line,
+        );
       }
     } else {
       // 冰块：斜向高光
@@ -376,14 +411,26 @@ class GamePainter extends CustomPainter {
         ..strokeCap = StrokeCap.round;
       if (horizontal) {
         canvas.drawLine(
-            Offset(b.left + b.w * 0.14, b.top + 4), Offset(b.left + b.w * 0.32, b.bottom - 4), hl);
+          Offset(b.left + b.w * 0.14, b.top + 4),
+          Offset(b.left + b.w * 0.32, b.bottom - 4),
+          hl,
+        );
         canvas.drawLine(
-            Offset(b.left + b.w * 0.52, b.top + 4), Offset(b.left + b.w * 0.6, b.bottom - 4), hl);
+          Offset(b.left + b.w * 0.52, b.top + 4),
+          Offset(b.left + b.w * 0.6, b.bottom - 4),
+          hl,
+        );
       } else {
         canvas.drawLine(
-            Offset(b.left + 4, b.top + b.h * 0.12), Offset(b.right - 4, b.top + b.h * 0.28), hl);
+          Offset(b.left + 4, b.top + b.h * 0.12),
+          Offset(b.right - 4, b.top + b.h * 0.28),
+          hl,
+        );
         canvas.drawLine(
-            Offset(b.left + 4, b.top + b.h * 0.5), Offset(b.right - 4, b.top + b.h * 0.56), hl);
+          Offset(b.left + 4, b.top + b.h * 0.5),
+          Offset(b.right - 4, b.top + b.h * 0.56),
+          hl,
+        );
       }
     }
 
@@ -413,8 +460,10 @@ class GamePainter extends CustomPainter {
         for (int k = 0; k < 3; k++) {
           cx += (_hash(b.seed, i * 7 + k + 31) - 0.5) * b.w * 0.5;
           cy += b.h * 0.28;
-          path.lineTo(cx.clamp(b.left + 2, b.right - 2),
-              cy.clamp(b.top + 2, b.bottom - 2));
+          path.lineTo(
+            cx.clamp(b.left + 2, b.right - 2),
+            cy.clamp(b.top + 2, b.bottom - 2),
+          );
         }
         canvas.drawPath(path, crack);
       }
@@ -424,7 +473,13 @@ class GamePainter extends CustomPainter {
     if (b.hitFlash > 0.01) {
       canvas.drawRRect(
         rr,
-        Paint()..color = Color.fromRGBO(255, 255, 255, 0.55 * b.hitFlash.clamp(0.0, 1.0)),
+        Paint()
+          ..color = Color.fromRGBO(
+            255,
+            255,
+            255,
+            0.55 * b.hitFlash.clamp(0.0, 1.0),
+          ),
       );
     }
   }
@@ -446,17 +501,32 @@ class GamePainter extends CustomPainter {
     const light = Color(0xFFB2E57A);
 
     // 耳朵
-    canvas.drawCircle(Offset(-r * 0.58, -r * 0.78), r * 0.3, Paint()..color = Color(0xFF6BB038));
-    canvas.drawCircle(Offset(r * 0.58, -r * 0.78), r * 0.3, Paint()..color = Color(0xFF6BB038));
+    canvas.drawCircle(
+      Offset(-r * 0.58, -r * 0.78),
+      r * 0.3,
+      Paint()..color = Color(0xFF6BB038),
+    );
+    canvas.drawCircle(
+      Offset(r * 0.58, -r * 0.78),
+      r * 0.3,
+      Paint()..color = Color(0xFF6BB038),
+    );
 
     // 身体
     canvas.drawCircle(Offset.zero, r, Paint()..color = green);
-    canvas.drawCircle(Offset(-r * 0.34, -r * 0.46), r * 0.3,
-        Paint()..color = const Color(0x40FFFFFF));
+    canvas.drawCircle(
+      Offset(-r * 0.34, -r * 0.46),
+      r * 0.3,
+      Paint()..color = const Color(0x40FFFFFF),
+    );
 
     // 鼻子
     canvas.drawOval(
-      Rect.fromCenter(center: Offset(0, r * 0.2), width: r * 0.92, height: r * 0.64),
+      Rect.fromCenter(
+        center: Offset(0, r * 0.2),
+        width: r * 0.92,
+        height: r * 0.64,
+      ),
       Paint()..color = light,
     );
     final nostril = Paint()..color = dark;
@@ -505,7 +575,13 @@ class GamePainter extends CustomPainter {
       canvas.drawCircle(
         Offset.zero,
         r,
-        Paint()..color = Color.fromRGBO(255, 255, 255, 0.5 * p.hitFlash.clamp(0.0, 1.0)),
+        Paint()
+          ..color = Color.fromRGBO(
+            255,
+            255,
+            255,
+            0.5 * p.hitFlash.clamp(0.0, 1.0),
+          ),
       );
     }
 
@@ -520,7 +596,11 @@ class GamePainter extends CustomPainter {
     if (pts.isEmpty) return;
     final ratio = g.pullRatio;
     // 拉得越满颜色越暖，但始终保持深色描边，天空底色上也能看清。
-    final core = Color.lerp(const Color(0xFFFFFFFF), const Color(0xFFFFC23D), ratio)!;
+    final core = Color.lerp(
+      const Color(0xFFFFFFFF),
+      const Color(0xFFFFC23D),
+      ratio,
+    )!;
     final n = pts.length;
     final outline = Paint()..style = PaintingStyle.fill;
     final light = Paint()..style = PaintingStyle.fill;
@@ -531,12 +611,24 @@ class GamePainter extends CustomPainter {
       final radius = 9.6 - 4.6 * t; // 9.6 → 5
       final alpha = 1.0 - 0.10 * t; // 1.0 → 0.90
       // 描边不跟着变淡：它是浅色天空上的主要对比来源。
-      outline.color = Color.fromRGBO(20, 30, 44, 0.86 - 0.18 * t); // 0.86 → 0.68
+      outline.color = Color.fromRGBO(
+        20,
+        30,
+        44,
+        0.86 - 0.18 * t,
+      ); // 0.86 → 0.68
       canvas.drawCircle(pt, radius + 2.6, outline);
-      canvas.drawCircle(pt, radius, Paint()..color = core.withValues(alpha: alpha));
+      canvas.drawCircle(
+        pt,
+        radius,
+        Paint()..color = core.withValues(alpha: alpha),
+      );
       light.color = Color.fromRGBO(255, 255, 255, 0.80 * alpha);
-      canvas.drawCircle(Offset(p.x - radius * 0.32, p.y - radius * 0.32),
-          radius * 0.34, light);
+      canvas.drawCircle(
+        Offset(p.x - radius * 0.32, p.y - radius * 0.32),
+        radius * 0.34,
+        light,
+      );
     }
 
     // 落点标记：跟着呼吸脉动的准星，告诉玩家「就打这儿」。
@@ -590,16 +682,17 @@ class GamePainter extends CustomPainter {
             fontWeight: FontWeight.w900,
             color: t.color.withValues(alpha: a),
             shadows: const [
-              Shadow(color: Color(0xAA000000), blurRadius: 4, offset: Offset(0, 2)),
+              Shadow(
+                color: Color(0xAA000000),
+                blurRadius: 4,
+                offset: Offset(0, 2),
+              ),
             ],
           ),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      tp.paint(
-        canvas,
-        Offset(t.pos.x - tp.width / 2, t.pos.y - tp.height / 2),
-      );
+      tp.paint(canvas, Offset(t.pos.x - tp.width / 2, t.pos.y - tp.height / 2));
     }
   }
 
@@ -698,7 +791,11 @@ void paintBird(
   canvas.drawCircle(Offset.zero, r, Paint()..color = body);
   // 肚皮
   canvas.drawOval(
-    Rect.fromCenter(center: Offset(0, r * 0.46), width: r * 1.3, height: r * 0.86),
+    Rect.fromCenter(
+      center: Offset(0, r * 0.46),
+      width: r * 1.3,
+      height: r * 0.86,
+    ),
     Paint()..color = belly,
   );
   // 轮廓
@@ -734,9 +831,15 @@ void paintBird(
     ..strokeCap = StrokeCap.round
     ..style = PaintingStyle.stroke;
   canvas.drawLine(
-      Offset(-r * 0.02, -r * 0.68), Offset(r * 0.44, -r * 0.46), brow);
+    Offset(-r * 0.02, -r * 0.68),
+    Offset(r * 0.44, -r * 0.46),
+    brow,
+  );
   canvas.drawLine(
-      Offset(r * 0.52, -r * 0.48), Offset(r * 0.94, -r * 0.62), brow);
+    Offset(r * 0.52, -r * 0.48),
+    Offset(r * 0.94, -r * 0.62),
+    brow,
+  );
 
   // 嘴
   final beak = Paint()..color = const Color(0xFFFF9B1F);

@@ -126,7 +126,8 @@ class _GameScreenState extends State<GameScreen>
   @override
   Widget build(BuildContext context) {
     final ability = _abilityHintText();
-    final aimingHint = (game.phase == GamePhase.aiming &&
+    final aimingHint =
+        (game.phase == GamePhase.aiming &&
             game.birdCursor == 0 &&
             game.score == 0)
         ? '按住弹弓上的小鸟向后拉，松手发射'
@@ -136,42 +137,38 @@ class _GameScreenState extends State<GameScreen>
       backgroundColor: const Color(0xFF6EC6F2),
       body: SizedBox.expand(
         child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Positioned.fill(child: _buildGameArea()),
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: _buildTopBar(),
-          ),
-          if (ability != null)
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: Padding(
-                padding: EdgeInsets.only(bottom: 24 + MediaQuery.of(context).padding.bottom),
-                child: _hintPill(ability, const Color(0xFFFFC83D)),
+          fit: StackFit.expand,
+          children: [
+            Positioned.fill(child: _buildGameArea()),
+            Positioned(top: 0, left: 0, right: 0, child: _buildTopBar()),
+            if (ability != null)
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    bottom: 24 + MediaQuery.of(context).padding.bottom,
+                  ),
+                  child: _hintPill(ability, const Color(0xFFFFC83D)),
+                ),
               ),
-            ),
-          if (ability == null && aimingHint != null)
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: Padding(
-                padding: EdgeInsets.only(bottom: 24 + MediaQuery.of(context).padding.bottom),
-                child: _hintPill(aimingHint, Colors.white),
+            if (ability == null && aimingHint != null)
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    bottom: 24 + MediaQuery.of(context).padding.bottom,
+                  ),
+                  child: _hintPill(aimingHint, Colors.white),
+                ),
               ),
-            ),
-        ],
+          ],
         ),
       ),
     );
   }
 
   Widget _hintPill(String text, Color color) {
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: _hintPillInner(text, color),
-    );
+    return FittedBox(fit: BoxFit.scaleDown, child: _hintPillInner(text, color));
   }
 
   Widget _hintPillInner(String text, Color color) {
@@ -208,10 +205,7 @@ class _GameScreenState extends State<GameScreen>
               game.pointerMove(view.screenToWorld(e.localPosition)),
           onPointerUp: (_) => game.pointerUp(),
           onPointerCancel: (_) => game.pointerUp(),
-          child: CustomPaint(
-            size: size,
-            painter: GamePainter(game, view),
-          ),
+          child: CustomPaint(size: size, painter: GamePainter(game, view)),
         );
       },
     );
@@ -225,15 +219,19 @@ class _GameScreenState extends State<GameScreen>
           builder: (context, c) {
             // 手机等窄屏：文案收紧 + 左侧信息组自适应缩放，保证顶栏永不溢出。
             final compact = c.maxWidth < 520;
-            final levelLabel =
-                compact ? '第${game.levelIndex + 1}关' : '第 ${game.levelIndex + 1} 关';
-            final birdsLabel =
-                compact ? '鸟×${game.birdsLeft}' : '剩余小鸟 ${game.birdsLeft}';
+            final levelLabel = compact
+                ? '第${game.levelIndex + 1}关'
+                : '第 ${game.levelIndex + 1} 关';
+            final birdsLabel = compact
+                ? '鸟×${game.birdsLeft}'
+                : '剩余小鸟 ${game.birdsLeft}';
             final scoreLabel = compact ? '分 ${game.score}' : '得分 ${game.score}';
             return Row(
               children: [
-                _roundButton(Icons.arrow_back_rounded,
-                    () => Navigator.of(context).pop()),
+                _roundButton(
+                  Icons.arrow_back_rounded,
+                  () => Navigator.of(context).pop(),
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Align(
@@ -256,13 +254,15 @@ class _GameScreenState extends State<GameScreen>
                 _chip(scoreLabel, compact: compact),
                 const SizedBox(width: 10),
                 _roundButton(
-                    GameAudio.instance.muted
-                        ? Icons.volume_off_rounded
-                        : Icons.volume_up_rounded, () {
-                  setState(() {
-                    GameAudio.instance.muted = !GameAudio.instance.muted;
-                  });
-                }),
+                  GameAudio.instance.muted
+                      ? Icons.volume_off_rounded
+                      : Icons.volume_up_rounded,
+                  () {
+                    setState(() {
+                      GameAudio.instance.muted = !GameAudio.instance.muted;
+                    });
+                  },
+                ),
                 const SizedBox(width: 10),
                 _roundButton(Icons.refresh_rounded, _restart),
               ],
@@ -298,7 +298,11 @@ class _GameScreenState extends State<GameScreen>
         color: const Color(0xCCFFFFFF),
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
-          BoxShadow(color: Color(0x22000000), blurRadius: 6, offset: Offset(0, 2)),
+          BoxShadow(
+            color: Color(0x22000000),
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
         ],
       ),
       child: Text(
@@ -311,7 +315,6 @@ class _GameScreenState extends State<GameScreen>
       ),
     );
   }
-
 }
 
 // ---------------------------------------------------------------- 结算面板
@@ -363,9 +366,16 @@ class _ResultDialog extends StatelessWidget {
           decoration: BoxDecoration(
             color: const Color(0xFFFFF8E7),
             borderRadius: BorderRadius.circular(compact ? 20 : 26),
-            border: Border.all(color: const Color(0xFF7A4A1F), width: compact ? 3 : 4),
+            border: Border.all(
+              color: const Color(0xFF7A4A1F),
+              width: compact ? 3 : 4,
+            ),
             boxShadow: const [
-              BoxShadow(color: Color(0x55000000), blurRadius: 24, offset: Offset(0, 10)),
+              BoxShadow(
+                color: Color(0x55000000),
+                blurRadius: 24,
+                offset: Offset(0, 10),
+              ),
             ],
           ),
           child: SingleChildScrollView(
@@ -445,29 +455,58 @@ class _ResultDialog extends StatelessWidget {
         if (won && onNext != null)
           SizedBox(
             width: double.infinity,
-            child: _button('下一关', const Color(0xFF5FBF4B), Colors.white, onNext!, compact),
+            child: _button(
+              '下一关',
+              const Color(0xFF5FBF4B),
+              Colors.white,
+              onNext!,
+              compact,
+            ),
           ),
         if (won && onNext == null)
           SizedBox(
             width: double.infinity,
-            child: _button('你已通关全部关卡！返回菜单', const Color(0xFF5FBF4B),
-                Colors.white, onMenu, compact),
+            child: _button(
+              '你已通关全部关卡！返回菜单',
+              const Color(0xFF5FBF4B),
+              Colors.white,
+              onMenu,
+              compact,
+            ),
           ),
         if (!won) ...[
           SizedBox(
             width: double.infinity,
-            child: _button('再试一次', const Color(0xFFE23B2E), Colors.white, onReplay, compact),
+            child: _button(
+              '再试一次',
+              const Color(0xFFE23B2E),
+              Colors.white,
+              onReplay,
+              compact,
+            ),
           ),
           gap,
           SizedBox(
             width: double.infinity,
-            child: _button('返回菜单', const Color(0xFFE8DCC4), const Color(0xFF5A3410), onMenu, compact),
+            child: _button(
+              '返回菜单',
+              const Color(0xFFE8DCC4),
+              const Color(0xFF5A3410),
+              onMenu,
+              compact,
+            ),
           ),
         ] else ...[
           gap,
           SizedBox(
             width: double.infinity,
-            child: _button('重玩本关', const Color(0xFFE8DCC4), const Color(0xFF5A3410), onReplay, compact),
+            child: _button(
+              '重玩本关',
+              const Color(0xFFE8DCC4),
+              const Color(0xFF5A3410),
+              onReplay,
+              compact,
+            ),
           ),
           gap,
           TextButton(
@@ -503,7 +542,13 @@ class _ResultDialog extends StatelessWidget {
             size: compact ? 36 : 52,
             color: filled ? const Color(0xFFFFC83D) : const Color(0xFFE0D5BE),
             shadows: filled
-                ? const [Shadow(color: Color(0x66B07800), blurRadius: 6, offset: Offset(0, 3))]
+                ? const [
+                    Shadow(
+                      color: Color(0x66B07800),
+                      blurRadius: 6,
+                      offset: Offset(0, 3),
+                    ),
+                  ]
                 : null,
           ),
         );
@@ -520,11 +565,20 @@ class _ResultDialog extends StatelessWidget {
         shape: BoxShape.circle,
         color: Color(0xFF7BC043),
       ),
-      child: Icon(Icons.sentiment_dissatisfied_rounded, size: compact ? 34 : 54, color: const Color(0xFFFFFFFF)),
+      child: Icon(
+        Icons.sentiment_dissatisfied_rounded,
+        size: compact ? 34 : 54,
+        color: const Color(0xFFFFFFFF),
+      ),
     );
   }
 
-  Widget _scoreRow(String label, String value, {bool highlight = false, bool compact = false}) {
+  Widget _scoreRow(
+    String label,
+    String value, {
+    bool highlight = false,
+    bool compact = false,
+  }) {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: compact ? 2 : 3),
       child: Row(
@@ -543,7 +597,9 @@ class _ResultDialog extends StatelessWidget {
             style: TextStyle(
               fontSize: compact ? (highlight ? 16 : 15) : (highlight ? 20 : 18),
               fontWeight: FontWeight.w900,
-              color: highlight ? const Color(0xFFD98200) : const Color(0xFF5A3410),
+              color: highlight
+                  ? const Color(0xFFD98200)
+                  : const Color(0xFF5A3410),
             ),
           ),
         ],
@@ -551,7 +607,13 @@ class _ResultDialog extends StatelessWidget {
     );
   }
 
-  Widget _button(String text, Color bg, Color fg, VoidCallback onTap, bool compact) {
+  Widget _button(
+    String text,
+    Color bg,
+    Color fg,
+    VoidCallback onTap,
+    bool compact,
+  ) {
     return FilledButton(
       onPressed: onTap,
       style: FilledButton.styleFrom(
@@ -559,7 +621,10 @@ class _ResultDialog extends StatelessWidget {
         foregroundColor: fg,
         padding: EdgeInsets.symmetric(vertical: compact ? 10 : 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        textStyle: TextStyle(fontSize: compact ? 15 : 17, fontWeight: FontWeight.w900),
+        textStyle: TextStyle(
+          fontSize: compact ? 15 : 17,
+          fontWeight: FontWeight.w900,
+        ),
       ),
       child: Text(text),
     );

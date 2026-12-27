@@ -42,8 +42,7 @@ class GameViewport {
   }
 
   /// 屏幕像素 → 逻辑坐标。
-  V2 screenToWorld(Offset p) =>
-      V2(p.dx / scale + left, p.dy / scale + top);
+  V2 screenToWorld(Offset p) => V2(p.dx / scale + left, p.dy / scale + top);
 
   @override
   bool operator ==(Object other) =>

@@ -68,6 +68,10 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
         return const Color(0xFFF0972B);
       case '困难':
         return const Color(0xFFE23B2E);
+      case '专家':
+        return const Color(0xFF9B4FD1);
+      case '地狱':
+        return const Color(0xFF6E1414);
       default:
         return const Color(0xFF8A6A48);
     }
@@ -311,20 +315,24 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                         ],
                       ),
                       const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          for (final b in level.birds)
-                            Padding(
-                              padding: const EdgeInsets.only(right: 2),
-                              child: SizedBox(
-                                width: 26,
-                                height: 26,
-                                child: CustomPaint(
-                                  painter: _BirdIconPainter(b),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Row(
+                          children: [
+                            for (final b in level.birds)
+                              Padding(
+                                padding: const EdgeInsets.only(right: 2),
+                                child: SizedBox(
+                                  width: 26,
+                                  height: 26,
+                                  child: CustomPaint(
+                                    painter: _BirdIconPainter(b),
+                                  ),
                                 ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
                     ],
                   ),

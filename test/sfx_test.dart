@@ -26,7 +26,13 @@ void main() {
       g.sfxCues.clear();
     }
     // 至少应出现某种撞击或碎裂音
-    final impactish = seen.where((s) => s.name.startsWith('impact') || s.name.startsWith('break') || s.name == 'pigHit' || s.name == 'pigPop');
+    final impactish = seen.where(
+      (s) =>
+          s.name.startsWith('impact') ||
+          s.name.startsWith('break') ||
+          s.name == 'pigHit' ||
+          s.name == 'pigPop',
+    );
     expect(impactish.isNotEmpty, isTrue, reason: 'seen=$seen');
   });
 }

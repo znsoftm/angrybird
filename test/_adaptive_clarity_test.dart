@@ -9,7 +9,11 @@ import 'package:angry_birds/screens/game_screen.dart';
 
 const outDir = '/tmp/shots2';
 
-Future<ui.Image> capture(WidgetTester tester, GlobalKey key, double ratio) async {
+Future<ui.Image> capture(
+  WidgetTester tester,
+  GlobalKey key,
+  double ratio,
+) async {
   final b = key.currentContext!.findRenderObject() as RenderRepaintBoundary;
   final img = await tester.runAsync(() => b.toImage(pixelRatio: ratio));
   return img!;
@@ -18,12 +22,19 @@ Future<ui.Image> capture(WidgetTester tester, GlobalKey key, double ratio) async
 void savePng(ui.Image img, String name) {
   final bd = img.toByteData(format: ui.ImageByteFormat.png);
   bd.then((v) {
-    if (v != null) File('$outDir/$name.png').writeAsBytesSync(v.buffer.asUint8List());
+    if (v != null)
+      File('$outDir/$name.png').writeAsBytesSync(v.buffer.asUint8List());
   });
 }
 
 /// 沿某一列自上而下找 天空(蓝) -> 地面(棕/绿) 的主色跃迁，返回过渡带宽(设备像素)。
-int edgeWidthAtColumn(List<int> px, int w, int h, int col, bool Function(int r, int g, int b) isSky) {
+int edgeWidthAtColumn(
+  List<int> px,
+  int w,
+  int h,
+  int col,
+  bool Function(int r, int g, int b) isSky,
+) {
   int? firstNonSky;
   int lastSky = -1;
   for (int y = 0; y < h; y++) {
@@ -47,13 +58,21 @@ void main() {
     const lw = 1920.0, lh = 1200.0;
     final results = <String>[];
     for (final dpr in [1.0, 1.5, 2.0, 2.5, 3.0]) {
-      final tag = dpr == dpr.roundToDouble() ? dpr.round().toString() : dpr.toString();
+      final tag = dpr == dpr.roundToDouble()
+          ? dpr.round().toString()
+          : dpr.toString();
       tester.view.devicePixelRatio = dpr;
       tester.view.physicalSize = Size(lw * dpr, lh * dpr);
       addTearDown(tester.view.reset);
       final key = GlobalKey();
-      await tester.pumpWidget(MaterialApp(
-          home: RepaintBoundary(key: key, child: const GameScreen(levelIndex: 0))));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: RepaintBoundary(
+            key: key,
+            child: const GameScreen(levelIndex: 0),
+          ),
+        ),
+      );
       await tester.pump(const Duration(milliseconds: 60));
       expect(tester.takeException(), isNull, reason: 'dpr=$dpr 渲染异常');
 
@@ -61,13 +80,21 @@ void main() {
       final w = img.width, h = img.height;
       expect(w, (lw * dpr).round(), reason: 'dpr=$dpr 输出宽度应为逻辑宽*dpr');
       expect(h, (lh * dpr).round(), reason: 'dpr=$dpr 输出高度应为逻辑高*dpr');
-      final bd = (await tester.runAsync(() => img.toByteData(format: ui.ImageByteFormat.rawRgba)))!;
+      final bd = (await tester.runAsync(
+        () => img.toByteData(format: ui.ImageByteFormat.rawRgba),
+      ))!;
       final px = bd.buffer.asUint8List();
       // 天空→地面过渡带宽度（设备像素）：矢量绘制在任意 dpr 下都是 1~3 像素级抗锯齿，不应随 dpr 变宽
       int maxEdge = 0, samples = 0;
       for (final f in [0.15, 0.35, 0.55, 0.75, 0.9]) {
         final col = (w * f).round().clamp(0, w - 1);
-        final ew = edgeWidthAtColumn(px, w, h, col, (r, g, b) => b > 170 && b > r + 20 && g > 140);
+        final ew = edgeWidthAtColumn(
+          px,
+          w,
+          h,
+          col,
+          (r, g, b) => b > 170 && b > r + 20 && g > 140,
+        );
         if (ew > 0) {
           maxEdge = math.max(maxEdge, ew);
           samples++;
@@ -78,9 +105,17 @@ void main() {
       for (int i = 0; i < px.length; i += 4 * 37) {
         colors.add((px[i] << 16) | (px[i + 1] << 8) | px[i + 2]);
       }
-      results.add('dpr=$dpr img=${w}x$h horizonEdge=${maxEdge}px samples=$samples colors=${colors.length}');
-      print('A dpr=$dpr img=${w}x$h horizonEdgePx=$maxEdge samples=$samples colors=${colors.length}');
-      expect(maxEdge, lessThanOrEqualTo(4 * dpr.round()), reason: 'dpr=$dpr 地平线过渡带过宽，画面发虚');
+      results.add(
+        'dpr=$dpr img=${w}x$h horizonEdge=${maxEdge}px samples=$samples colors=${colors.length}',
+      );
+      print(
+        'A dpr=$dpr img=${w}x$h horizonEdgePx=$maxEdge samples=$samples colors=${colors.length}',
+      );
+      expect(
+        maxEdge,
+        lessThanOrEqualTo(4 * dpr.round()),
+        reason: 'dpr=$dpr 地平线过渡带过宽，画面发虚',
+      );
       expect(colors.length, greaterThan(60), reason: 'dpr=$dpr 颜色层次过少');
       savePng(img, 'clarity_${tag}x');
       if (dpr != 2.0) await tester.pumpWidget(const SizedBox());
@@ -93,15 +128,19 @@ void main() {
     tester.view.physicalSize = const Size(1920, 1200);
     addTearDown(tester.view.reset);
     final key = GlobalKey();
-    await tester.pumpWidget(MaterialApp(
-        home: RepaintBoundary(key: key, child: const GameScreen(levelIndex: 0))));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: RepaintBoundary(key: key, child: const GameScreen(levelIndex: 0)),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 60));
     expect(tester.takeException(), isNull);
     // 画布铺满 1920x1200
     Size canvasSize = Size.zero;
     for (final e in find.byType(CustomPaint).evaluate()) {
       final s = (e.renderObject as RenderBox).size;
-      if (s.width * s.height > canvasSize.width * canvasSize.height) canvasSize = s;
+      if (s.width * s.height > canvasSize.width * canvasSize.height)
+        canvasSize = s;
     }
     expect(canvasSize.width, closeTo(1920, 0.5));
     expect(canvasSize.height, closeTo(1200, 0.5));
@@ -109,11 +148,17 @@ void main() {
     for (final e in find.byType(Text).evaluate()) {
       final r = e.renderObject as RenderBox;
       final o = r.localToGlobal(Offset.zero);
-      expect(o.dx >= 0 && o.dx + r.size.width <= 1920.01, isTrue, reason: '文字越界 ${o.dx}');
+      expect(
+        o.dx >= 0 && o.dx + r.size.width <= 1920.01,
+        isTrue,
+        reason: '文字越界 ${o.dx}',
+      );
     }
     // 拖拽发射可用，有得分或命中
     final anchor = Offset(250 * 1200 / 900, 600);
-    final g = await tester.startGesture(Offset(anchor.dx, 580 * 1200 / 900 * 0.9 + 60));
+    final g = await tester.startGesture(
+      Offset(anchor.dx, 580 * 1200 / 900 * 0.9 + 60),
+    );
     await tester.pump(const Duration(milliseconds: 16));
     await g.moveTo(Offset(anchor.dx - 110, 700));
     await tester.pump(const Duration(milliseconds: 16));
@@ -136,11 +181,20 @@ void main() {
       final logical = s[1] as Size;
       final dpr = s[2] as double;
       tester.view.devicePixelRatio = dpr;
-      tester.view.physicalSize = Size(logical.width * dpr, logical.height * dpr);
+      tester.view.physicalSize = Size(
+        logical.width * dpr,
+        logical.height * dpr,
+      );
       addTearDown(tester.view.reset);
       final key = GlobalKey();
-      await tester.pumpWidget(MaterialApp(
-          home: RepaintBoundary(key: key, child: const GameScreen(levelIndex: 0))));
+      await tester.pumpWidget(
+        MaterialApp(
+          home: RepaintBoundary(
+            key: key,
+            child: const GameScreen(levelIndex: 0),
+          ),
+        ),
+      );
       await tester.pump(const Duration(milliseconds: 60));
       expect(tester.takeException(), isNull, reason: '${s[0]} 渲染异常');
       Size cs = Size.zero;
@@ -153,19 +207,33 @@ void main() {
       for (final e in find.byType(Text).evaluate()) {
         final r = e.renderObject as RenderBox;
         final o = r.localToGlobal(Offset.zero);
-        expect(o.dx >= -0.5 && o.dy >= -0.5 && o.dx + r.size.width <= logical.width + 0.5 && o.dy + r.size.height <= logical.height + 0.5,
-            isTrue, reason: '${s[0]} 文字越界 $o ${r.size}');
+        expect(
+          o.dx >= -0.5 &&
+              o.dy >= -0.5 &&
+              o.dx + r.size.width <= logical.width + 0.5 &&
+              o.dy + r.size.height <= logical.height + 0.5,
+          isTrue,
+          reason: '${s[0]} 文字越界 $o ${r.size}',
+        );
       }
       // 可点控件最小 44 逻辑像素
       for (final e in find.byType(InkWell).evaluate()) {
         final r = e.renderObject as RenderBox;
-        expect(r.size.width >= 44 && r.size.height >= 44, isTrue,
-            reason: '${s[0]} 触控目标过小 ${r.size}');
+        expect(
+          r.size.width >= 44 && r.size.height >= 44,
+          isTrue,
+          reason: '${s[0]} 触控目标过小 ${r.size}',
+        );
       }
       final img = await capture(tester, key, dpr);
       expect(img.width, (logical.width * dpr).round());
-      savePng(img, 'adaptive_${logical.width.round()}x${logical.height.round()}');
-      print('C ${s[0]} canvas=$cs img=${img.width}x${img.height} texts=${find.byType(Text).evaluate().length}');
+      savePng(
+        img,
+        'adaptive_${logical.width.round()}x${logical.height.round()}',
+      );
+      print(
+        'C ${s[0]} canvas=$cs img=${img.width}x${img.height} texts=${find.byType(Text).evaluate().length}',
+      );
     });
   }
 }

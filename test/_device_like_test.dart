@@ -8,9 +8,13 @@ void main() {
       tester.view.physicalSize = const Size(1920, 1200);
       tester.view.devicePixelRatio = dpr;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(MaterialApp(home: const GameScreen(levelIndex: 0)));
+      await tester.pumpWidget(
+        MaterialApp(home: const GameScreen(levelIndex: 0)),
+      );
       await tester.pump(const Duration(milliseconds: 50));
-      print('dpr=$dpr size=${tester.view.physicalSize / tester.view.devicePixelRatio}');
+      print(
+        'dpr=$dpr size=${tester.view.physicalSize / tester.view.devicePixelRatio}',
+      );
 
       // locate game area rect via find.byType(CustomPaint)
       final cps = find.byType(CustomPaint);
@@ -24,7 +28,9 @@ void main() {
       Rect rect = Rect.zero;
       for (var i = 0; i < cps.evaluate().length; i++) {
         final sz = tester.getSize(cps.at(i));
-        if (sz.width > 500 && sz.width / sz.height > 1.7 && sz.width / sz.height < 1.8) {
+        if (sz.width > 500 &&
+            sz.width / sz.height > 1.7 &&
+            sz.width / sz.height < 1.8) {
           rect = tester.getRect(cps.at(i));
         }
       }

@@ -99,9 +99,11 @@ class GameAudio {
     final pool = _pools[id];
     if (pool == null) return;
     final vol = (spec.volume * gain).clamp(0.0, 1.0).toDouble();
-    unawaited(pool.start(volume: vol).then((_) {}).catchError((Object err) {
-      debugPrint('GameAudio: play $id failed: $err');
-    }));
+    unawaited(
+      pool.start(volume: vol).then((_) {}).catchError((Object err) {
+        debugPrint('GameAudio: play $id failed: $err');
+      }),
+    );
   }
 
   /// 拉弓音：ratio 为 0~1 的拉距比例，null 表示松手/取消，停止循环。

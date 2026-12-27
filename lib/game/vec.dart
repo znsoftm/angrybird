@@ -6,9 +6,7 @@ class V2 {
   double y;
 
   V2(this.x, this.y);
-  V2.zero()
-      : x = 0,
-        y = 0;
+  V2.zero() : x = 0, y = 0;
 
   V2 operator +(V2 o) => V2(x + o.x, y + o.y);
   V2 operator -(V2 o) => V2(x - o.x, y - o.y);

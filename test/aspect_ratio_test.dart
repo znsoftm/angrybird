@@ -17,17 +17,22 @@ void main() {
     Size(1600, 900), // 16:9
   ];
   for (final s in sizes) {
-    testWidgets('宽高比 ${s.width.toInt()}x${s.height.toInt()} 可正常渲染', (tester) async {
+    testWidgets('宽高比 ${s.width.toInt()}x${s.height.toInt()} 可正常渲染', (
+      tester,
+    ) async {
       tester.view.physicalSize = s;
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
-      await tester.pumpWidget(const MaterialApp(home: GameScreen(levelIndex: 0)));
+      await tester.pumpWidget(
+        const MaterialApp(home: GameScreen(levelIndex: 0)),
+      );
       await tester.pump(const Duration(milliseconds: 100));
       expect(tester.takeException(), isNull);
 
       final f = find.byWidgetPredicate(
-          (w) => w is CustomPaint && w.painter is GamePainter);
+        (w) => w is CustomPaint && w.painter is GamePainter,
+      );
       expect(tester.getSize(f.first), s);
 
       final v = GameViewport.fit(s);
@@ -42,7 +47,10 @@ void main() {
       expect(back.y, closeTo(456.7 / v.scale + v.top, 1e-6));
 
       // 拖拽发射一次，全程无异常
-      final anchor = Offset((kAnchorX - v.left) * v.scale, (kAnchorY - v.top) * v.scale);
+      final anchor = Offset(
+        (kAnchorX - v.left) * v.scale,
+        (kAnchorY - v.top) * v.scale,
+      );
       final g = await tester.startGesture(anchor);
       await g.moveBy(Offset(-80 * v.scale, 70 * v.scale));
       await tester.pump(const Duration(milliseconds: 50));
