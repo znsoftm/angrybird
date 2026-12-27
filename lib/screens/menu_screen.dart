@@ -20,7 +20,7 @@ class MenuScreen extends StatelessWidget {
       ),
       isScrollControlled: true,
       builder: (ctx) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 18, 24, 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -42,15 +42,30 @@ class MenuScreen extends StatelessWidget {
                   ),
                   IconButton(
                     onPressed: () => Navigator.of(ctx).pop(),
-                    icon: const Icon(Icons.close_rounded, color: Color(0xFF8A6A48)),
+                    icon: const Icon(
+                      Icons.close_rounded,
+                      color: Color(0xFF8A6A48),
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 10),
-              _rule(Icons.pan_tool_alt_rounded, '拉弓发射', '按住弹弓上的小鸟向后拖动，白色虚线是预测轨迹。拉得越远，飞得越猛。'),
-              _rule(Icons.touch_app_rounded, '点击技能', '飞行途中点击屏幕：黄鸟加速冲刺，黑鸟原地爆炸，可以炸塌整座塔。'),
+              _rule(
+                Icons.pan_tool_alt_rounded,
+                '拉弓发射',
+                '按住弹弓上的小鸟向后拖动，白色虚线是预测轨迹。拉得越远，飞得越猛。',
+              ),
+              _rule(
+                Icons.touch_app_rounded,
+                '点击技能',
+                '飞行途中点击屏幕：黄鸟加速冲刺，黑鸟原地爆炸，可以炸塌整座塔。',
+              ),
               _rule(Icons.pets_rounded, '消灭小猪', '撞碎木块、冰块和石块，把每一只绿猪都消灭就能过关。'),
-              _rule(Icons.star_rounded, '三星评价', '每只没用完的小鸟都能加分并提升星级，试试用最少的小鸟通关。'),
+              _rule(
+                Icons.star_rounded,
+                '三星评价',
+                '每只没用完的小鸟都能加分并提升星级，试试用最少的小鸟通关。',
+              ),
             ],
           ),
         ),
@@ -127,86 +142,46 @@ class MenuScreen extends StatelessWidget {
             ),
           ),
           SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 520),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // 标志小鸟
-                      SizedBox(
-                        width: 150,
-                        height: 150,
-                        child: CustomPaint(
-                          painter: _LogoBirdPainter(),
-                        ),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                // 手机横屏时高度只有 ~360dp，竖排布局需要滚动才能看到按钮，这里改成左右两栏。
+                final compact = box.maxHeight < 520;
+                if (!compact) {
+                  return Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 28,
+                        vertical: 24,
                       ),
-                      const SizedBox(height: 6),
-                      _title(),
-                      const SizedBox(height: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: const Color(0xCCFFFFFF),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: const Text(
-                          '弹弓 · 撞塔 · 消灭绿猪',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF5A3410),
-                            letterSpacing: 1,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 520),
+                        child: _portraitBody(context),
+                      ),
+                    ),
+                  );
+                }
+                return Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 28,
+                      vertical: 12,
+                    ),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 760),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(child: _compactLeft()),
+                          const SizedBox(width: 28),
+                          Expanded(
+                            child: _buttonsColumn(context, compact: true),
                           ),
-                        ),
+                        ],
                       ),
-                      const SizedBox(height: 36),
-                      _bigButton(
-                        context,
-                        '开始游戏',
-                        Icons.play_arrow_rounded,
-                        const Color(0xFFE23B2E),
-                        Colors.white,
-                        () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const LevelSelectScreen()),
-                        ),
-                      ),
-                      const SizedBox(height: 14),
-                      _bigButton(
-                        context,
-                        '玩法说明',
-                        Icons.menu_book_rounded,
-                        const Color(0xFFF6E7C8),
-                        const Color(0xFF5A3410),
-                        () => _showHowTo(context),
-                      ),
-                      const SizedBox(height: 14),
-                      _bigButton(
-                        context,
-                        '检查更新',
-                        Icons.system_update_rounded,
-                        const Color(0xFF2F8FD6),
-                        Colors.white,
-                        () => checkForUpdates(context, manual: true),
-                      ),
-                      const SizedBox(height: 20),
-                      FutureBuilder<String>(
-                        future: UpdateChecker.currentVersion(),
-                        builder: (ctx, snap) => Text(
-                          '版本 v${snap.data ?? '1.0.0'} · 共 ${kLevels.length} 个关卡 · Flutter 绘制与物理引擎',
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: Color(0xCC3A5A2A),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
+                );
+              },
             ),
           ),
         ],
@@ -214,10 +189,135 @@ class MenuScreen extends StatelessWidget {
     );
   }
 
-  Widget _title() {
+  Widget _compactLeft() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          width: 78,
+          height: 78,
+          child: CustomPaint(painter: _LogoBirdPainter()),
+        ),
+        const SizedBox(height: 4),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: _title(fontSize: 38, strokeWidth: 8),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+          decoration: BoxDecoration(
+            color: const Color(0xCCFFFFFF),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: const Text(
+            '弹弓 · 撞塔 · 消灭绿猪',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF5A3410),
+              letterSpacing: 1,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buttonsColumn(BuildContext context, {required bool compact}) {
+    final gap = compact
+        ? const SizedBox(height: 10)
+        : const SizedBox(height: 14);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _bigButton(
+          context,
+          '开始游戏',
+          Icons.play_arrow_rounded,
+          const Color(0xFFE23B2E),
+          Colors.white,
+          () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const LevelSelectScreen())),
+          compact: compact,
+        ),
+        gap,
+        _bigButton(
+          context,
+          '玩法说明',
+          Icons.menu_book_rounded,
+          const Color(0xFFF6E7C8),
+          const Color(0xFF5A3410),
+          () => _showHowTo(context),
+          compact: compact,
+        ),
+        gap,
+        _bigButton(
+          context,
+          '检查更新',
+          Icons.system_update_rounded,
+          const Color(0xFF2F8FD6),
+          Colors.white,
+          () => checkForUpdates(context, manual: true),
+          compact: compact,
+        ),
+        SizedBox(height: compact ? 12 : 20),
+        FutureBuilder<String>(
+          future: UpdateChecker.currentVersion(),
+          builder: (ctx, snap) => Text(
+            '版本 v${snap.data ?? '1.0.0'} · 共 ${kLevels.length} 个关卡 · Flutter 绘制与物理引擎',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 13,
+              color: Color(0xCC3A5A2A),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _portraitBody(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // 标志小鸟
+        SizedBox(
+          width: 150,
+          height: 150,
+          child: CustomPaint(painter: _LogoBirdPainter()),
+        ),
+        const SizedBox(height: 6),
+        _title(),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          decoration: BoxDecoration(
+            color: const Color(0xCCFFFFFF),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: const Text(
+            '弹弓 · 撞塔 · 消灭绿猪',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF5A3410),
+              letterSpacing: 1,
+            ),
+          ),
+        ),
+        const SizedBox(height: 36),
+        _buttonsColumn(context, compact: false),
+      ],
+    );
+  }
+
+  Widget _title({double fontSize = 54, double strokeWidth = 12}) {
     const text = '愤怒的小鸟';
-    const base = TextStyle(
-      fontSize: 54,
+    final base = TextStyle(
+      fontSize: fontSize,
       fontWeight: FontWeight.w900,
       letterSpacing: 2,
       height: 1.2,
@@ -230,7 +330,7 @@ class MenuScreen extends StatelessWidget {
           style: base.copyWith(
             foreground: Paint()
               ..style = PaintingStyle.stroke
-              ..strokeWidth = 12
+              ..strokeWidth = strokeWidth
               ..strokeJoin = StrokeJoin.round
               ..color = const Color(0xFF7A1E14),
           ),
@@ -240,7 +340,11 @@ class MenuScreen extends StatelessWidget {
           style: base.copyWith(
             color: const Color(0xFFFFD84D),
             shadows: const [
-              Shadow(color: Color(0x55000000), blurRadius: 6, offset: Offset(0, 4)),
+              Shadow(
+                color: Color(0x55000000),
+                blurRadius: 6,
+                offset: Offset(0, 4),
+              ),
             ],
           ),
         ),
@@ -254,28 +358,36 @@ class MenuScreen extends StatelessWidget {
     IconData icon,
     Color bg,
     Color fg,
-    VoidCallback onTap,
-  ) {
+    VoidCallback onTap, {
+    bool compact = false,
+  }) {
     return SizedBox(
       width: double.infinity,
       child: FilledButton.icon(
         onPressed: onTap,
-        icon: Icon(icon, size: 28),
+        icon: Icon(icon, size: compact ? 22 : 28),
         label: Text(text),
         style: FilledButton.styleFrom(
           backgroundColor: bg,
           foregroundColor: fg,
-          padding: const EdgeInsets.symmetric(vertical: 18),
+          padding: EdgeInsets.symmetric(vertical: compact ? 10 : 18),
+          minimumSize: compact ? const Size(0, 44) : null,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22),
             side: BorderSide(
-              color: bg == Colors.white ? const Color(0xFFD9C7A6) : const Color(0xFF9E2118),
+              color: bg == Colors.white
+                  ? const Color(0xFFD9C7A6)
+                  : const Color(0xFF9E2118),
               width: 3,
             ),
           ),
-          elevation: 6,
+          elevation: compact ? 3 : 6,
           shadowColor: const Color(0x55000000),
-          textStyle: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, letterSpacing: 2),
+          textStyle: TextStyle(
+            fontSize: compact ? 17 : 22,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 2,
+          ),
         ),
       ),
     );
@@ -285,7 +397,13 @@ class MenuScreen extends StatelessWidget {
 class _LogoBirdPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    paintBird(canvas, V2(size.width / 2, size.height / 2), 48, BirdType.red, time: 0);
+    paintBird(
+      canvas,
+      V2(size.width / 2, size.height / 2),
+      48,
+      BirdType.red,
+      time: 0,
+    );
   }
 
   @override

@@ -339,113 +339,168 @@ class _ResultDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    // 手机横屏可用高度只有 ~360dp，竖排面板会把底部按钮挤出屏幕，这里换成紧凑两栏布局。
+    final compact = mq.size.height < 520;
     return Dialog(
       backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Container(
-        width: 380,
-        padding: const EdgeInsets.fromLTRB(24, 24, 24, 18),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFFF8E7),
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: const Color(0xFF7A4A1F), width: 4),
-          boxShadow: const [
-            BoxShadow(color: Color(0x55000000), blurRadius: 24, offset: Offset(0, 10)),
-          ],
+      insetPadding: EdgeInsets.symmetric(
+        horizontal: compact ? 16 : 24,
+        vertical: compact ? 8 : 24,
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: compact ? 620 : 380,
+          maxHeight: mq.size.height - (compact ? 16 : 48),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              won ? '关卡完成！' : '小猪还活着…',
-              style: const TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.w900,
-                color: Color(0xFF5A3410),
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              won ? '第 ${levelIndex + 1} 关 通过' : '第 ${levelIndex + 1} 关 挑战失败',
-              style: const TextStyle(
-                fontSize: 15,
-                color: Color(0xFF8A6A48),
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 16),
-            if (won) _starsRow() else _failedFace(),
-            const SizedBox(height: 16),
-            if (won) ...[
-              _scoreRow('本局得分', '$score'),
-              if (bonus > 0)
-                _scoreRow('剩余小鸟奖励', '+$bonus', highlight: true),
-            ] else
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 4),
-                child: Text(
-                  '把弹弓拉得更满一些，或者试试先打掉支撑的木头，让整座塔倒下来。',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 14, color: Color(0xFF7A5C3E), height: 1.5),
-                ),
-              ),
-            const SizedBox(height: 20),
-            if (won && onNext != null)
-              SizedBox(
-                width: double.infinity,
-                child: _button('下一关', const Color(0xFF5FBF4B), Colors.white, onNext!),
-              ),
-            if (won && onNext == null)
-              SizedBox(
-                width: double.infinity,
-                child: _button('你已通关全部关卡！返回菜单', const Color(0xFF5FBF4B),
-                    Colors.white, onMenu),
-              ),
-            if (!won) ...[
-              SizedBox(
-                width: double.infinity,
-                child: _button('再试一次', const Color(0xFFE23B2E), Colors.white, onReplay),
-              ),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: _button('返回菜单', const Color(0xFFE8DCC4), const Color(0xFF5A3410), onMenu),
-              ),
-            ] else ...[
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: _button('重玩本关', const Color(0xFFE8DCC4), const Color(0xFF5A3410), onReplay),
-              ),
-              const SizedBox(height: 10),
-              TextButton(
-                onPressed: onMenu,
-                child: const Text(
-                  '返回菜单',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF8A6A48),
-                  ),
-                ),
-              ),
+        child: Container(
+          padding: EdgeInsets.fromLTRB(
+            compact ? 18 : 24,
+            compact ? 14 : 24,
+            compact ? 18 : 24,
+            compact ? 12 : 18,
+          ),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFF8E7),
+            borderRadius: BorderRadius.circular(compact ? 20 : 26),
+            border: Border.all(color: const Color(0xFF7A4A1F), width: compact ? 3 : 4),
+            boxShadow: const [
+              BoxShadow(color: Color(0x55000000), blurRadius: 24, offset: Offset(0, 10)),
             ],
-          ],
+          ),
+          child: SingleChildScrollView(
+            child: compact
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(child: _infoColumn(true)),
+                      const SizedBox(width: 14),
+                      SizedBox(width: 170, child: _actionsColumn(true)),
+                    ],
+                  )
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _infoColumn(false),
+                      const SizedBox(height: 20),
+                      _actionsColumn(false),
+                    ],
+                  ),
+          ),
         ),
       ),
     );
   }
 
-  Widget _starsRow() {
+  Widget _infoColumn(bool compact) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          won ? '关卡完成！' : '小猪还活着…',
+          style: TextStyle(
+            fontSize: compact ? 22 : 28,
+            fontWeight: FontWeight.w900,
+            color: const Color(0xFF5A3410),
+          ),
+        ),
+        SizedBox(height: compact ? 2 : 6),
+        Text(
+          won ? '第 ${levelIndex + 1} 关 通过' : '第 ${levelIndex + 1} 关 挑战失败',
+          style: TextStyle(
+            fontSize: compact ? 13 : 15,
+            color: const Color(0xFF8A6A48),
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        SizedBox(height: compact ? 6 : 16),
+        if (won) _starsRow(compact) else _failedFace(compact),
+        SizedBox(height: compact ? 6 : 16),
+        if (won) ...[
+          _scoreRow('本局得分', '$score', compact: compact),
+          if (bonus > 0)
+            _scoreRow('剩余小鸟奖励', '+$bonus', highlight: true, compact: compact),
+        ] else
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              '把弹弓拉得更满一些，或者试试先打掉支撑的木头，让整座塔倒下来。',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: compact ? 12 : 14,
+                color: const Color(0xFF7A5C3E),
+                height: compact ? 1.35 : 1.5,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _actionsColumn(bool compact) {
+    final gap = SizedBox(height: compact ? 8 : 10);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (won && onNext != null)
+          SizedBox(
+            width: double.infinity,
+            child: _button('下一关', const Color(0xFF5FBF4B), Colors.white, onNext!, compact),
+          ),
+        if (won && onNext == null)
+          SizedBox(
+            width: double.infinity,
+            child: _button('你已通关全部关卡！返回菜单', const Color(0xFF5FBF4B),
+                Colors.white, onMenu, compact),
+          ),
+        if (!won) ...[
+          SizedBox(
+            width: double.infinity,
+            child: _button('再试一次', const Color(0xFFE23B2E), Colors.white, onReplay, compact),
+          ),
+          gap,
+          SizedBox(
+            width: double.infinity,
+            child: _button('返回菜单', const Color(0xFFE8DCC4), const Color(0xFF5A3410), onMenu, compact),
+          ),
+        ] else ...[
+          gap,
+          SizedBox(
+            width: double.infinity,
+            child: _button('重玩本关', const Color(0xFFE8DCC4), const Color(0xFF5A3410), onReplay, compact),
+          ),
+          gap,
+          TextButton(
+            onPressed: onMenu,
+            style: TextButton.styleFrom(
+              visualDensity: compact ? VisualDensity.compact : null,
+              padding: compact ? const EdgeInsets.symmetric(vertical: 4) : null,
+              minimumSize: compact ? const Size(0, 34) : null,
+            ),
+            child: const Text(
+              '返回菜单',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF8A6A48),
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _starsRow(bool compact) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(3, (i) {
         final filled = i < stars;
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
+          padding: EdgeInsets.symmetric(horizontal: compact ? 4 : 6),
           child: Icon(
             filled ? Icons.star_rounded : Icons.star_rounded,
-            size: 52,
+            size: compact ? 36 : 52,
             color: filled ? const Color(0xFFFFC83D) : const Color(0xFFE0D5BE),
             shadows: filled
                 ? const [Shadow(color: Color(0x66B07800), blurRadius: 6, offset: Offset(0, 3))]
@@ -456,32 +511,37 @@ class _ResultDialog extends StatelessWidget {
     );
   }
 
-  Widget _failedFace() {
+  Widget _failedFace(bool compact) {
+    final d = compact ? 56.0 : 90.0;
     return Container(
-      width: 90,
-      height: 90,
+      width: d,
+      height: d,
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
         color: Color(0xFF7BC043),
       ),
-      child: const Icon(Icons.sentiment_dissatisfied_rounded, size: 54, color: Color(0xFFFFFFFF)),
+      child: Icon(Icons.sentiment_dissatisfied_rounded, size: compact ? 34 : 54, color: const Color(0xFFFFFFFF)),
     );
   }
 
-  Widget _scoreRow(String label, String value, {bool highlight = false}) {
+  Widget _scoreRow(String label, String value, {bool highlight = false, bool compact = false}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
+      padding: EdgeInsets.symmetric(vertical: compact ? 2 : 3),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             label,
-            style: const TextStyle(fontSize: 15, color: Color(0xFF7A5C3E), fontWeight: FontWeight.w600),
+            style: TextStyle(
+              fontSize: compact ? 13 : 15,
+              color: const Color(0xFF7A5C3E),
+              fontWeight: FontWeight.w600,
+            ),
           ),
           Text(
             value,
             style: TextStyle(
-              fontSize: highlight ? 20 : 18,
+              fontSize: compact ? (highlight ? 16 : 15) : (highlight ? 20 : 18),
               fontWeight: FontWeight.w900,
               color: highlight ? const Color(0xFFD98200) : const Color(0xFF5A3410),
             ),
@@ -491,15 +551,15 @@ class _ResultDialog extends StatelessWidget {
     );
   }
 
-  Widget _button(String text, Color bg, Color fg, VoidCallback onTap) {
+  Widget _button(String text, Color bg, Color fg, VoidCallback onTap, bool compact) {
     return FilledButton(
       onPressed: onTap,
       style: FilledButton.styleFrom(
         backgroundColor: bg,
         foregroundColor: fg,
-        padding: const EdgeInsets.symmetric(vertical: 14),
+        padding: EdgeInsets.symmetric(vertical: compact ? 10 : 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+        textStyle: TextStyle(fontSize: compact ? 15 : 17, fontWeight: FontWeight.w900),
       ),
       child: Text(text),
     );

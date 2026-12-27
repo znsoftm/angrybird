@@ -16,9 +16,8 @@ class LevelSelectScreen extends StatefulWidget {
 
 class _LevelSelectScreenState extends State<LevelSelectScreen> {
   Future<void> _openLevel(int index) async {
-    await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => GameScreen(levelIndex: index)),
-    );
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => GameScreen(levelIndex: index)));
     if (mounted) setState(() {});
   }
 
@@ -29,7 +28,10 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
         backgroundColor: const Color(0xFFFFF8E7),
         title: const Text(
           '重置进度？',
-          style: TextStyle(fontWeight: FontWeight.w900, color: Color(0xFF5A3410)),
+          style: TextStyle(
+            fontWeight: FontWeight.w900,
+            color: Color(0xFF5A3410),
+          ),
         ),
         content: const Text(
           '所有关卡的星星和最高分都会被清空。',
@@ -42,7 +44,9 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE23B2E)),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFE23B2E),
+            ),
             child: const Text('重置'),
           ),
         ],
@@ -91,7 +95,10 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
                 child: Row(
                   children: [
-                    _iconButton(Icons.arrow_back_rounded, () => Navigator.of(context).pop()),
+                    _iconButton(
+                      Icons.arrow_back_rounded,
+                      () => Navigator.of(context).pop(),
+                    ),
                     const SizedBox(width: 10),
                     const Expanded(
                       child: Text(
@@ -100,12 +107,21 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                           fontSize: 26,
                           fontWeight: FontWeight.w900,
                           color: Color(0xFF2F4A1E),
-                          shadows: [Shadow(color: Color(0x55FFFFFF), blurRadius: 6, offset: Offset(0, 2))],
+                          shadows: [
+                            Shadow(
+                              color: Color(0x55FFFFFF),
+                              blurRadius: 6,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
                         ),
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xCCFFFFFF),
                         borderRadius: BorderRadius.circular(20),
@@ -113,7 +129,11 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.star_rounded, color: Color(0xFFFFC83D), size: 22),
+                          const Icon(
+                            Icons.star_rounded,
+                            color: Color(0xFFFFC83D),
+                            size: 22,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             '$earned / $totalStars',
@@ -134,25 +154,64 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 640),
-                    child: ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
-                      itemCount: kLevels.length + 1,
-                      itemBuilder: (context, i) {
-                        if (i == kLevels.length) {
-                          return Center(
-                            child: TextButton(
-                              onPressed: _confirmReset,
-                              child: const Text(
-                                '重置进度',
-                                style: TextStyle(
-                                  color: Color(0xFF8A6A48),
-                                  fontWeight: FontWeight.w700,
+                    child: LayoutBuilder(
+                      builder: (context, box) {
+                        // 横屏/平板宽度足够时排两列，手机上也能一屏看到 4 个关卡。
+                        final twoCol = box.maxWidth >= 620;
+                        final rows = twoCol
+                            ? (kLevels.length + 1) ~/ 2
+                            : kLevels.length;
+                        return ListView.builder(
+                          padding: const EdgeInsets.fromLTRB(16, 6, 16, 16),
+                          itemCount: twoCol ? rows + 1 : kLevels.length + 1,
+                          itemBuilder: (context, i) {
+                            if (twoCol) {
+                              if (i == rows) {
+                                return Center(
+                                  child: TextButton(
+                                    onPressed: _confirmReset,
+                                    child: const Text(
+                                      '重置进度',
+                                      style: TextStyle(
+                                        color: Color(0xFF8A6A48),
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }
+                              final a = i * 2;
+                              final b = a + 1;
+                              return Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(child: _levelCard(a)),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: b < kLevels.length
+                                        ? _levelCard(b)
+                                        : const SizedBox.shrink(),
+                                  ),
+                                ],
+                              );
+                            }
+                            if (i == kLevels.length) {
+                              return Center(
+                                child: TextButton(
+                                  onPressed: _confirmReset,
+                                  child: const Text(
+                                    '重置进度',
+                                    style: TextStyle(
+                                      color: Color(0xFF8A6A48),
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ),
-                          );
-                        }
-                        return _levelCard(i);
+                              );
+                            }
+                            return _levelCard(i);
+                          },
+                        );
                       },
                     ),
                   ),
@@ -194,7 +253,11 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                     shape: BoxShape.circle,
                     border: Border.all(color: Colors.white, width: 3),
                     boxShadow: const [
-                      BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 3)),
+                      BoxShadow(
+                        color: Color(0x33000000),
+                        blurRadius: 6,
+                        offset: Offset(0, 3),
+                      ),
                     ],
                   ),
                   alignment: Alignment.center,
@@ -228,7 +291,10 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                           ),
                           const SizedBox(width: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: dc.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(8),
@@ -273,7 +339,9 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                         return Icon(
                           Icons.star_rounded,
                           size: 26,
-                          color: on ? const Color(0xFFFFC83D) : const Color(0xFFE3D8C2),
+                          color: on
+                              ? const Color(0xFFFFC83D)
+                              : const Color(0xFFE3D8C2),
                         );
                       }),
                     ),
@@ -283,7 +351,9 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: best > 0 ? const Color(0xFF8A6A48) : const Color(0xFFB9A98E),
+                        color: best > 0
+                            ? const Color(0xFF8A6A48)
+                            : const Color(0xFFB9A98E),
                       ),
                     ),
                   ],
@@ -319,9 +389,16 @@ class _BirdIconPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    paintBird(canvas, V2(size.width / 2, size.height / 2 + 1), 11, type, time: 0);
+    paintBird(
+      canvas,
+      V2(size.width / 2, size.height / 2 + 1),
+      11,
+      type,
+      time: 0,
+    );
   }
 
   @override
-  bool shouldRepaint(covariant _BirdIconPainter oldDelegate) => oldDelegate.type != type;
+  bool shouldRepaint(covariant _BirdIconPainter oldDelegate) =>
+      oldDelegate.type != type;
 }

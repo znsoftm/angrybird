@@ -12,3 +12,6 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+# 例外：游戏发布用固定签名，必须随仓库提交，否则 CI 每次生成的签名不同会导致无法覆盖安装。
+!key.properties
+!app/angrybird-release.jks
