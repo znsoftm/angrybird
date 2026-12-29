@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5FBDF0"/>
+      <stop offset="0.55" stop-color="#93DBF9"/>
+      <stop offset="1" stop-color="#DDF4FF"/>
+    </linearGradient>
+    <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8FD86E"/>
+      <stop offset="1" stop-color="#5FB547"/>
+    </linearGradient>
+    <clipPath id="card"><rect x="0" y="0" width="1024" height="1024" rx="232" ry="232"/></clipPath>
+  </defs>
+  <g clip-path="url(#card)">
+    <rect width="1024" height="1024" fill="url(#sky)"/>
+    <!-- 太阳光晕 -->
+    <circle cx="806" cy="176" r="200" fill="#FFF4B8" opacity="0.30"/>
+    <circle cx="806" cy="176" r="116" fill="#FFF6C9" opacity="0.55"/>
+    <!-- 草地 -->
+    <path d="M -20 884 Q 512 848 1044 884 L 1044 1044 L -20 1044 Z" fill="url(#grass)"/>
+    <path d="M -20 884 Q 512 848 1044 884" fill="none" stroke="#3E9B33" stroke-width="20" opacity="0.55"/>
+    <!-- 影子 -->
+    <ellipse cx="496" cy="896" rx="330" ry="46" fill="#1B3A1E" opacity="0.20"/>
+    
+  <g transform="translate(490 524) scale(290)">
+    <!-- 尾羽 -->
+    <path d="M -0.82 -0.28 L -1.36 -0.5 L -1.08 -0.06 L -1.38 0.12 L -0.86 0.28 Z" fill="#8E1B12"/>
+    <!-- 头顶羽毛 -->
+    <path d="M -0.18 -0.86 L -0.02 -1.32 L 0.22 -0.9 Z" fill="#E23B2E" stroke="#8E1B12" stroke-width="0.09" stroke-linejoin="round"/>
+    <path d="M 0.1 -0.88 L 0.42 -1.22 L 0.46 -0.78 Z" fill="#E23B2E" stroke="#8E1B12" stroke-width="0.09" stroke-linejoin="round"/>
+    <!-- 身体 -->
+    <circle cx="0" cy="0" r="1" fill="#E23B2E"/>
+    <!-- 肚皮 -->
+    <ellipse cx="0" cy="0.46" rx="0.65" ry="0.43" fill="#F9E4C8"/>
+    <!-- 轮廓 -->
+    <circle cx="0" cy="0" r="1" fill="none" stroke="#8E1B12" stroke-width="0.11"/>
+    <!-- 高光 -->
+    <circle cx="-0.4" cy="-0.52" r="0.2" fill="#FFFFFF" opacity="0.26"/>
+    <!-- 眼睛 -->
+    <circle cx="0.2" cy="-0.26" r="0.26" fill="#FFFFFF"/>
+    <circle cx="0.66" cy="-0.2" r="0.24" fill="#FFFFFF"/>
+    <circle cx="0.27" cy="-0.26" r="0.12" fill="#1B1B1F"/>
+    <circle cx="0.73" cy="-0.2" r="0.11" fill="#1B1B1F"/>
+    <!-- 怒眉 -->
+    <line x1="-0.04" y1="-0.7" x2="0.44" y2="-0.47" stroke="#1B1B1F" stroke-width="0.16" stroke-linecap="round"/>
+    <line x1="0.5" y1="-0.47" x2="0.96" y2="-0.64" stroke="#1B1B1F" stroke-width="0.16" stroke-linecap="round"/>
+    <!-- 嘴 -->
+    <path d="M 0.76 -0.1 L 1.42 0.08 L 0.76 0.3 Z" fill="#FF9B1F" stroke="#B86A00" stroke-width="0.05" stroke-linejoin="round"/>
+    <line x1="0.82" y1="0.1" x2="1.28" y2="0.085" stroke="#B86A00" stroke-width="0.055" stroke-linecap="round"/>
+  </g>
+  </g>
+</svg>

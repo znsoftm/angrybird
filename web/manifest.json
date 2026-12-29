@@ -1,11 +1,11 @@
 {
-    "name": "angry_birds",
-    "short_name": "angry_birds",
+    "name": "愤怒的小鸟",
+    "short_name": "愤怒的小鸟",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#5FBDF0",
+    "theme_color": "#5FBDF0",
+    "description": "Flutter 版愤怒的小鸟游戏：自绘物理弹射、12 个关卡、在线更新",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

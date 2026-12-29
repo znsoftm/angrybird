@@ -80,7 +80,9 @@ lib/
     viewport.dart           逻辑世界 → 屏幕的自适应缩放与安全区
     progress.dart           关卡星级/最高分记录
 assets/audio/               15 段合成音效（wav）
+assets/branding/            应用图标（app_icon.svg 矢量源 + 各平台导出）
 tools/gen_sfx.py            音效合成脚本
+tools/gen_icon.py           应用图标生成脚本（SVG → 各尺寸 PNG / ico / icns / Android 自适应前景）
 test/
   widget_test.dart              菜单与关卡选择的组件测试
   playability_test.dart         随机对局模拟（各关可被击打、前两关可通关）
@@ -97,5 +99,6 @@ test/
 
 - 进度只保存在内存（`GameProgress`），关闭应用即重置，不读写本地存储，因此无需额外插件权限。
 - 物理参数：重力 1500 px/s²，子步长 1/240 s 内做多次顺序冲量迭代，地面为静态平面；方块按材质（木/石/冰）有不同耐久与密度，伤害阈值避免静置自损。
-- 画面没有任何外部图片素材；唯一的静态资源是 `assets/audio/` 里由脚本合成的 wav 音效。
+- 画面没有任何外部图片素材；运行期唯一的静态资源是 `assets/audio/` 里由脚本合成的 wav 音效。
+- 应用图标（桌面 / 任务栏 / 启动器上那张图）是一只红色小鸟：`assets/branding/app_icon.svg` 是矢量源，`tools/gen_icon.py` 由它生成所有导出件（`app_icon_1024.png`、`app_icon.ico`、`app_icon.icns`、`png/icon_16..512.png`、Android 传统 mipmap 与自适应图标前景 `ic_launcher_foreground.png`、Web favicon/PWA 图标），改图标只改 SVG 再跑一次脚本即可。
 - 在线更新：启动时请求 GitHub 最新 Release，有新版本就弹窗，下载 APK 后调起系统安装。**v1.0.2 起改用仓库内固定的 release 签名，与 v1.0.0 / v1.0.1 的 debug 签名不同——装了旧版的设备要先卸载再装，否则系统会拒绝覆盖**；从 v1.0.2 起发的新版之间可以正常覆盖升级。首次在线安装还需要系统里允许「安装未知应用」，授权后回到游戏再点一次「立即安装」。
