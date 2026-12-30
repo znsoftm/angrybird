@@ -39,6 +39,14 @@ android {
         versionName = flutter.versionName
     }
 
+    // CI 构建机内存有限（gradle.properties：堆 1.5G、单 worker、Metaspace 384m）。
+    // AGP 9 的 lintVitalAnalyzeRelease 在该 Metaspace 上限下自身 OOM（lint 的 bug），
+    // 会直接打断 release 打包，因此关闭 release 构建的 lint 检查。
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+
     signingConfigs {
         create("release") {
             if (keystorePropertiesFile.exists()) {
